@@ -276,4 +276,6 @@ $('back').onclick=async()=>{if(db)await db.auth.signOut();admin=false;$('shop').
 $('add').onclick=()=>openEdit(null);
 $('tabP').onclick=()=>{stock=false;render()};$('tabS').onclick=()=>{stock=true;render()};
 $('q').oninput=render;
+  if(db)items=[];
+$('asVisitor').onclick=()=>{enter(false);$('note').textContent='جارٍ التحميل…';db&&db.auth.signOut({scope:'local'})};
 </script></body></html>
