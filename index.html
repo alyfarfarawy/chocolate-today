@@ -45,7 +45,7 @@ dialog[open]{animation:modalPop .28s ease both}
 dialog::backdrop{background:rgba(15,8,4,.75);backdrop-filter:blur(4px)}
 dialog input{width:100%;margin:5px 0}
 
-/* تنسيق نافذة تفاصيل الصنف للزائر */
+/* نافذة تفاصيل الصنف للزائر */
 #detailBox .d-pic{height:210px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:4.5rem;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
 #detailBox .d-pic img{width:100%;height:100%;object-fit:cover}
 #detailBox .d-badge{display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(217,180,106,.14);border:1px solid rgba(217,180,106,.4);color:var(--gold);font-size:.82rem;margin-bottom:6px}
@@ -74,10 +74,10 @@ dialog input{width:100%;margin:5px 0}
   <input id="q" type="search" placeholder="ابحث بالاسم أو الباركود">
   <div class="bar" id="cats"></div>
   <div id="grid"></div>
+  <div id="logbox" hidden><h2>سجل الخصم (آخر 50)</h2><div id="log"></div></div>
 </section>
 </main>
 
-<!-- نافذة دخول الأدمن -->
 <dialog id="loginBox"><form>
   <h2>دخول الأدمن</h2>
   <input name="user" placeholder="اسم المستخدم" autocapitalize="none" required>
@@ -87,7 +87,6 @@ dialog input{width:100%;margin:5px 0}
   <button type="button" data-close>إلغاء</button>
 </form></dialog>
 
-<!-- نافذة إضافة / تعديل الصنف (مع تعديل الكمية والوصف) -->
 <dialog id="editBox"><form>
   <h2>بيانات الصنف</h2>
   <input name="code" placeholder="رمز QR" required>
@@ -95,14 +94,13 @@ dialog input{width:100%;margin:5px 0}
   <input name="price" type="number" step="0.01" min="0" placeholder="السعر">
   <input name="barcode" placeholder="الباركود">
   <input name="qty" type="number" min="0" placeholder="الكمية">
-  <textarea name="description" placeholder="وصف الصنف (يظهر للزائر عند الضغط عليه - اختياري)"></textarea>
+  <textarea name="description" placeholder="وصف الصنف (يظهر للزائر - اختياري)"></textarea>
   <label>صورة<input name="file" type="file" accept="image/*"></label>
   <p></p>
   <button class="on">حفظ</button>
   <button type="button" data-close>إلغاء</button>
 </form></dialog>
 
-<!-- نافذة تفاصيل الصنف للزائر -->
 <dialog id="detailBox">
   <div class="d-pic" id="dPic">🍫</div>
   <span class="d-badge" id="dBadge">صنف فاخر</span>
@@ -124,11 +122,10 @@ const $=id=>document.getElementById(id);
 const db=SB_URL.startsWith('PUT')?null:supabase.createClient(SB_URL,SB_KEY);
 const CATS=['الكل','زيرو','دراجي','ستيفا','ستيك','أصابع','الواح','كريمية','سمارتيس'];
 let items=[['1','شوكولاتة أصابع فلوباك 36غ حليب كلاسيك'],['2','الواح شوكولا 150 غرام حليب بالبندق'],['3','شوكولا ستيفا 60 غ غامقة كلاسيك']].map(([code,name])=>({code,name,qty:10,description:''}));
-let admin=false,stock=false,cat='الكل',editing=null;
+let logs=[],admin=false,stock=false,cat='الكل',editing=null;
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
-// توليد وصف جميل وتصنيف مناسب لكل صنف تلقائياً (يُستخدم كبديل إن لم يكتب الأدمن وصفاً)
 function describeProduct(p){
   const n=p.name||'';
   let badge='تشكيلة شوكولا توداي';
@@ -158,7 +155,6 @@ function describeProduct(p){
   else if(n.includes('غامقة')||n.includes('دارك')) desc+=' بطابع الكاكاو الداكن العميق لعشاق النكهة القوية والأصيلة.';
   else if(n.includes('حليب')) desc+=' ممزوجة بالحليب الطبيعي الكريمي لمذاق سلس ومحبوب من الجميع.';
 
-  // إذا كتب الأدمن وصفاً مخصصاً يتم عرضه بدل الوصف التلقائي
   const customDesc=(p.description||'').trim();
   return {badge,desc:customDesc||desc};
 }
@@ -194,20 +190,23 @@ function render(){
       if(stock){
         c.append(el('span','الكمية: '+p.qty),el('small',p.exp?'الانتهاء: '+p.exp+(p.check_exp?' ⚠️':''):''));
         const act=el('div',null,'actions');
-        const bDed=el('button','خصم');bDed.onclick=()=>deduct(p);
-        const bQty=el('button','تعديل الكمية');bQty.onclick=()=>editQty(p);
-        act.append(bDed,bQty);c.append(act);
+        const b=el('button','خصم');b.onclick=()=>deduct(p);
+        const q=el('button','تعديل الكمية');q.onclick=()=>setQty(p);
+        act.append(b,q);c.append(act);
       } else {
         const b=el('button','تعديل / صورة');b.onclick=()=>openEdit(p);c.append(b);
       }
     }
     return c}));
+  $('logbox').hidden=!(admin&&stock);
+  $('log').replaceChildren(...logs.map(d=>el('p',`${new Date(d.at).toLocaleString('ar')} | ${d.person||'بدون اسم'} | ${items.find(p=>p.code===d.code)?.name||d.code} | ${d.amount}`,'card')));
 }
 
 async function load(){
   if(db){const cols=admin?'*':'code,name,price,barcode,image,description';
     const {data,error}=await db.from('products').select(cols).order('code');
-    if(error){$('note').textContent=error.message;return}items=data}
+    if(error){$('note').textContent=error.message;return}items=data;
+    logs=admin?(await db.from('deductions').select('*').order('at',{ascending:false}).limit(50)).data||[]:[]}
   render();
 }
 
@@ -216,25 +215,26 @@ function enter(a){admin=a;stock=false;$('home').hidden=true;$('shop').hidden=fal
 async function deduct(p){
   const n=Number(prompt(`كم تخصم من ${p.name}؟ (المتوفر ${p.qty})`));
   if(!Number.isInteger(n)||n<=0||n>p.qty)return;
-  if(db){const {error}=await db.rpc('deduct',{p_code:p.code,p_amount:n});if(error)return alert(error.message);load()}
-  else{p.qty-=n;render()}
+  const who=(prompt('اسم الشخص (مين خصم / لمين البضاعة)')||'').trim();
+  if(!who)return alert('لم يتم الخصم: الاسم مطلوب');
+  if(db){const {error}=await db.rpc('deduct',{p_code:p.code,p_amount:n,p_person:who});if(error)return alert(error.message);load()}
+  else{p.qty-=n;logs.unshift({code:p.code,amount:n,person:who,at:new Date()});render()}
 }
 
-async function editQty(p){
-  const raw=prompt(`أدخل الكمية الجديدة لصنف (${p.name}):`,p.qty);
-  if(raw===null||raw.trim()==='')return;
-  const n=Number(raw);
-  if(!Number.isInteger(n)||n<0)return alert('الرجاء إدخال رقم صحيح (0 أو أكثر)');
-  if(db){const {error}=await db.from('products').update({qty:n}).eq('code',p.code);if(error)return alert(error.message);load()}
+async function setQty(p){
+  const v=prompt(`الكمية الجديدة لـ ${p.name}`,p.qty);
+  if(v===null||v.trim()==='')return;
+  const n=Number(v);
+  if(!Number.isInteger(n)||n<0)return alert('أدخل رقماً صحيحاً');
+  if(db){const {data,error}=await db.from('products').update({qty:n}).eq('code',p.code).select('code');
+    if(error||!data.length)return alert(error?error.message:'لم يتم الحفظ، سجّل الدخول من جديد');load()}
   else{p.qty=n;render()}
 }
 
 function openEdit(p){
   editing=p;const f=$('editBox').querySelector('form');f.reset();f.querySelector('p').textContent='';
   for(const k of ['code','name','price','barcode','qty','description'])f.elements[k].value=p?.[k]??'';
-  f.elements.code.disabled=!!p;
-  f.elements.qty.disabled=false;
-  $('editBox').showModal();
+  f.elements.code.disabled=f.elements.qty.disabled=!!p;$('editBox').showModal();
 }
 
 $('editBox').querySelector('form').onsubmit=async e=>{
@@ -243,11 +243,10 @@ $('editBox').querySelector('form').onsubmit=async e=>{
     name:v('name'),
     price:v('price')===''?null:+v('price'),
     barcode:v('barcode')||null,
-    qty:v('qty')===''?0:+v('qty'),
     description:v('description')||null
   };
   const file=f.elements.file.files[0];msg.textContent='جارٍ الحفظ…';
-  if(!editing)row.code=v('code');
+  if(!editing)Object.assign(row,{code:v('code'),qty:+v('qty')});
   if(file){if(db){const path=Date.now()+'.'+file.name.split('.').pop();
       const {error}=await db.storage.from('images').upload(path,file);
       if(error)return msg.textContent=error.message;
