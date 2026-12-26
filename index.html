@@ -146,6 +146,10 @@ function describeProduct(p){
   } else if(n.includes('كريمية')){
     badge='حشوة ناعمة وغنية';
     desc='طبقات شوكولا رقيقة تحتضن حشوة كريمية فائقة النعومة تمنحك إحساساً بالترف وتجربة مذاق لا تُنسى.';
+<button type="button" onclick="orderOnWhatsApp('شوكولا توداي - دارك', 12, 1)">
+  اطلب الآن
+</button>
+
   } else if(n.includes('سمارتيس')){
     badge='ألوان وبهجة';
     desc='حبات شوكولا مبهجة مكسوة بغلاف مقرمش وملون، تضفي لمسة من الفرح على لحظاتك وتناسب الصغار والكبار.';
@@ -278,4 +282,19 @@ $('tabP').onclick=()=>{stock=false;render()};$('tabS').onclick=()=>{stock=true;r
 $('q').oninput=render;
   if(db)items=[];
 $('asVisitor').onclick=()=>{enter(false);$('note').textContent='جارٍ التحميل…';db&&db.auth.signOut({scope:'local'})};
+<script>
+  function orderOnWhatsApp(itemName, price, qty = 1) {
+    const phone = "963996665648"; // رقمك بصيغة دولية بدون +
+    const total = price * qty;
+    const text =
+      `مرحباً، بدي أطلب:\n` +
+      `- الصنف: ${itemName}\n` +
+      `- الكمية: ${qty}\n` +
+      `- السعر التقديري: ${total}`;
+
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+</script>
+
 </script></body></html>
