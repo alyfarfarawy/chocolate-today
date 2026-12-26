@@ -14,7 +14,6 @@ button:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(217,180,106,.
 button:active{transform:translateY(0)}
 button.on{background:var(--gold);color:var(--bg)}
 
-/* أنيميشن واجهة الدخول */
 @keyframes floatChoco{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(6deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
 @keyframes glowPulse{0%,100%{text-shadow:0 0 12px rgba(217,180,106,.18)}50%{text-shadow:0 0 28px rgba(217,180,106,.55)}}
@@ -45,12 +44,13 @@ dialog[open]{animation:modalPop .28s ease both}
 dialog::backdrop{background:rgba(15,8,4,.75);backdrop-filter:blur(4px)}
 dialog input{width:100%;margin:5px 0}
 
-/* نافذة تفاصيل الصنف للزائر */
 #detailBox .d-pic{height:210px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:4.5rem;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
 #detailBox .d-pic img{width:100%;height:100%;object-fit:cover}
 #detailBox .d-badge{display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(217,180,106,.14);border:1px solid rgba(217,180,106,.4);color:var(--gold);font-size:.82rem;margin-bottom:6px}
 #detailBox .d-desc{line-height:1.75;opacity:.92;margin:10px 0 14px;background:rgba(29,16,10,.55);padding:12px;border-radius:10px;border-right:3px solid var(--gold);white-space:pre-line}
 #detailBox .d-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.95rem}
+.d-actions{display:flex;gap:8px;margin-top:8px}
+.d-actions button{flex:1}
 [hidden]{display:none!important}
 </style></head><body><main>
 <section id="home">
@@ -110,21 +110,34 @@ dialog input{width:100%;margin:5px 0}
     <small id="dCode" style="opacity:.75"></small>
   </div>
   <div class="d-desc" id="dDesc"></div>
-  <div style="text-align:center">
-    <button type="button" class="on" data-close style="width:100%">إغلاق</button>
+  <div class="d-actions">
+    <button type="button" id="dWa" class="on">اطلب عبر واتساب</button>
+    <button type="button" data-close>إغلاق</button>
   </div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const SB_URL="https://rbegvtwnmpybkrmnqymp.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJiZWd2dHdubXB5YmtybW5xeW1wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDAyODksImV4cCI6MjExMzcxNjI4OX0.xlFZ88wrbALrkC4Voos_AVudNmY8IfC29d93Zx1kkVY", CUR=""; // CUR: رمز العملة
+const SB_URL="https://rbegvtwnmpybkrmnqymp.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJiZWd2dHdubXB5YmtybW5xeW1wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDAyODksImV4cCI6MjExMzcxNjI4OX0.xlFZ88wrbALrkC4Voos_AVudNmY8IfC29d93Zx1kkVY", CUR="";
+const WA_PHONE="963996665648";
 const $=id=>document.getElementById(id);
 const db=SB_URL.startsWith('PUT')?null:supabase.createClient(SB_URL,SB_KEY);
 const CATS=['الكل','زيرو','دراجي','ستيفا','ستيك','أصابع','الواح','كريمية','سمارتيس'];
 let items=[['1','شوكولاتة أصابع فلوباك 36غ حليب كلاسيك'],['2','الواح شوكولا 150 غرام حليب بالبندق'],['3','شوكولا ستيفا 60 غ غامقة كلاسيك']].map(([code,name])=>({code,name,qty:10,description:''}));
-let logs=[],admin=false,stock=false,cat='الكل',editing=null;
+let logs=[],admin=false,stock=false,cat='الكل',editing=null,currentDetail=null;
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+
+function orderOnWhatsApp(itemName, price, qty = 1){
+  const totalText = price != null ? `${price * qty} ${CUR}`.trim() : 'حسب التسعيرة';
+  const text =
+    `مرحباً، بدي أطلب:\n` +
+    `- الصنف: ${itemName}\n` +
+    `- الكمية: ${qty}\n` +
+    `- السعر التقديري: ${totalText}`;
+  const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
 
 function describeProduct(p){
   const n=p.name||'';
@@ -146,10 +159,6 @@ function describeProduct(p){
   } else if(n.includes('كريمية')){
     badge='حشوة ناعمة وغنية';
     desc='طبقات شوكولا رقيقة تحتضن حشوة كريمية فائقة النعومة تمنحك إحساساً بالترف وتجربة مذاق لا تُنسى.';
-<button type="button" onclick="orderOnWhatsApp('شوكولا توداي - دارك', 12, 1)">
-  اطلب الآن
-</button>
-
   } else if(n.includes('سمارتيس')){
     badge='ألوان وبهجة';
     desc='حبات شوكولا مبهجة مكسوة بغلاف مقرمش وملون، تضفي لمسة من الفرح على لحظاتك وتناسب الصغار والكبار.';
@@ -164,6 +173,7 @@ function describeProduct(p){
 }
 
 function openDetail(p){
+  currentDetail=p;
   const {badge,desc}=describeProduct(p);
   const dPic=$('dPic');
   if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;dPic.replaceChildren(i)}
@@ -274,27 +284,12 @@ const doLogin=async()=>{
 $('go').onclick=doLogin;
 $('loginBox').querySelector('form').onsubmit=e=>{e.preventDefault();doLogin()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('asVisitor').onclick=async()=>{if(db)await db.auth.signOut();enter(false)};
+$('asVisitor').onclick=async()=>{enter(false);$('note').textContent='جارٍ التحميل…';if(db)await db.auth.signOut({scope:'local'})};
 $('asAdmin').onclick=()=>$('loginBox').showModal();
 $('back').onclick=async()=>{if(db)await db.auth.signOut();admin=false;$('shop').hidden=true;$('home').hidden=false};
 $('add').onclick=()=>openEdit(null);
 $('tabP').onclick=()=>{stock=false;render()};$('tabS').onclick=()=>{stock=true;render()};
 $('q').oninput=render;
-  if(db)items=[];
-$('asVisitor').onclick=()=>{enter(false);$('note').textContent='جارٍ التحميل…';db&&db.auth.signOut({scope:'local'})};
-<script>
-  function orderOnWhatsApp(itemName, price, qty = 1) {
-    const phone = "963996665648"; // رقمك بصيغة دولية بدون +
-    const total = price * qty;
-    const text =
-      `مرحباً، بدي أطلب:\n` +
-      `- الصنف: ${itemName}\n` +
-      `- الكمية: ${qty}\n` +
-      `- السعر التقديري: ${total}`;
-
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-</script>
-
+$('dWa').onclick=()=>{if(currentDetail)orderOnWhatsApp(currentDetail.name,currentDetail.price,1)};
+if(db)items=[];
 </script></body></html>
