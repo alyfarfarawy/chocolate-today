@@ -2,12 +2,13 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>شوكولا توداي</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 :root{--bg:#1d100a;--card:#2b1a11;--ink:#f7ecdf;--gold:#d9b46a;--line:#4d3423;color-scheme:dark}
 body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
 main{max-width:900px;margin:auto;padding:16px}
 h1,h2{font-family:Amiri,serif;color:var(--gold)}
-input,textarea,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box;transition:transform .2s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease}
+input,textarea,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box;transition:transform .2s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease}
 textarea{width:100%;margin:5px 0;min-height:80px;resize:vertical}
 button{border-color:var(--gold);color:var(--gold);cursor:pointer}
 button:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(217,180,106,.22)}
@@ -39,10 +40,13 @@ button.on{background:var(--gold);color:var(--bg)}
 .actions button{flex:1;padding:7px 8px;font-size:.9rem}
 #q{width:100%}
 
+#scanPanel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+#reader{width:100%;max-width:360px;margin:10px auto 0;border-radius:12px;overflow:hidden}
+
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:16px;width:min(92vw,380px);padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 dialog[open]{animation:modalPop .28s ease both}
 dialog::backdrop{background:rgba(15,8,4,.75);backdrop-filter:blur(4px)}
-dialog input{width:100%;margin:5px 0}
+dialog input,dialog select{width:100%;margin:5px 0}
 
 #detailBox .d-pic{height:210px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:4.5rem;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}
 #detailBox .d-pic img{width:100%;height:100%;object-fit:cover}
@@ -73,6 +77,16 @@ dialog input{width:100%;margin:5px 0}
   <p id="note"></p>
   <input id="q" type="search" placeholder="ابحث بالاسم أو الباركود">
   <div class="bar" id="cats"></div>
+
+  <div id="scanPanel" hidden>
+    <div class="bar" style="margin:0">
+      <button type="button" id="startScanBtn" class="on">مسح الباركود بالكاميرا</button>
+      <button type="button" id="stopScanBtn" hidden>إغلاق الكاميرا</button>
+      <button type="button" id="manualScanBtn">إدخال رمز يدوياً</button>
+    </div>
+    <div id="reader"></div>
+  </div>
+
   <div id="grid"></div>
   <div id="logbox" hidden><h2>سجل الخصم (آخر 50)</h2><div id="log"></div></div>
 </section>
@@ -101,6 +115,22 @@ dialog input{width:100%;margin:5px 0}
   <button type="button" data-close>إلغاء</button>
 </form></dialog>
 
+<dialog id="scanActionBox"><form id="scanActionForm">
+  <h2>مطابقة الباركود</h2>
+  <p id="scanItemInfo" style="margin:6px 0 10px;line-height:1.6"></p>
+  <select name="mode">
+    <option value="deduct">خصم كمية</option>
+    <option value="add">إضافة كمية</option>
+  </select>
+  <input name="amount" type="number" min="1" step="1" placeholder="الكمية" required>
+  <input name="person" placeholder="لصالح من / اسم الشخص (مطلوب عند الخصم)">
+  <p id="scanErr" style="color:#f59e0b;min-height:1.2em"></p>
+  <div class="d-actions">
+    <button type="submit" class="on">تأكيد</button>
+    <button type="button" data-close>إلغاء</button>
+  </div>
+</form></dialog>
+
 <dialog id="detailBox">
   <div class="d-pic" id="dPic">🍫</div>
   <span class="d-badge" id="dBadge">صنف فاخر</span>
@@ -124,7 +154,8 @@ const $=id=>document.getElementById(id);
 const db=SB_URL.startsWith('PUT')?null:supabase.createClient(SB_URL,SB_KEY);
 const CATS=['الكل','زيرو','دراجي','ستيفا','ستيك','أصابع','الواح','كريمية','سمارتيس'];
 let items=[['1','شوكولاتة أصابع فلوباك 36غ حليب كلاسيك'],['2','الواح شوكولا 150 غرام حليب بالبندق'],['3','شوكولا ستيفا 60 غ غامقة كلاسيك']].map(([code,name])=>({code,name,qty:10,description:''}));
-let logs=[],admin=false,stock=false,cat='الكل',editing=null,currentDetail=null;
+let logs=[],admin=false,stock=false,cat='الكل',editing=null,currentDetail=null,scannedItem=null;
+let html5QrCode=null,scanBusy=false;
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
@@ -186,9 +217,110 @@ function openDetail(p){
   $('detailBox').showModal();
 }
 
+async function stopScanner(){
+  if(html5QrCode && html5QrCode.isScanning){
+    try{await html5QrCode.stop()}catch(_){}
+  }
+  $('stopScanBtn').hidden=true;
+  $('startScanBtn').hidden=false;
+  scanBusy=false;
+}
+
+async function startScanner(){
+  if(!admin || !stock)return;
+  if(typeof Html5Qrcode==='undefined')return alert('تعذّر تحميل مكتبة المسح، تحقق من الاتصال.');
+  if(!html5QrCode)html5QrCode=new Html5Qrcode('reader');
+  scanBusy=false;
+  $('startScanBtn').hidden=true;
+  $('stopScanBtn').hidden=false;
+  try{
+    await html5QrCode.start(
+      {facingMode:'environment'},
+      {fps:10,qrbox:{width:250,height:150}},
+      async decodedText=>{
+        if(scanBusy)return;
+        scanBusy=true;
+        await stopScanner();
+        handleScannedCode(decodedText.trim());
+      },
+      ()=>{}
+    );
+  }catch(_){
+    await stopScanner();
+    alert('تعذّر فتح الكاميرا: تأكد من منح الإذن وفتح الموقع عبر HTTPS.');
+  }
+}
+
+function handleScannedCode(rawCode){
+  const code=(rawCode||'').trim();
+  if(!code)return;
+  const found=items.find(p=>String(p.barcode||'').trim()===code || String(p.code||'').trim()===code);
+  if(found){
+    scannedItem=found;
+    $('scanItemInfo').textContent=`الصنف: ${found.name} | المتوفر: ${found.qty} | الرمز: ${code}`;
+    const f=$('scanActionForm');
+    f.reset();
+    f.elements.amount.value=1;
+    $('scanErr').textContent='';
+    $('scanActionBox').showModal();
+  } else {
+    const addNew=confirm(`الرمز (${code}) غير موجود في قاعدة البيانات. هل تريد إضافته كصنف جديد؟`);
+    if(addNew){
+      openEdit(null);
+      $('editBox').querySelector('form').elements.barcode.value=code;
+    }
+  }
+}
+
+$('scanActionForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!scannedItem)return;
+  const f=e.target;
+  const mode=f.elements.mode.value;
+  const amount=Number(f.elements.amount.value);
+  const person=(f.elements.person.value||'').trim();
+  const errEl=$('scanErr');
+  errEl.textContent='';
+
+  if(!Number.isInteger(amount)||amount<=0)return errEl.textContent='أدخل كمية صحيحة أكبر من صفر.';
+  if(mode==='deduct'){
+    if(amount>scannedItem.qty)return errEl.textContent=`الكمية المطلوبة أكبر من المتوفر (${scannedItem.qty}).`;
+    if(!person)return errEl.textContent='اسم المستفيد / الشخص مطلوب عند الخصم.';
+    if(db){
+      const {error}=await db.rpc('deduct',{p_code:scannedItem.code,p_amount:amount,p_person:person});
+      if(error)return errEl.textContent=error.message;
+      $('scanActionBox').close();
+      scannedItem=null;
+      load();
+    } else {
+      scannedItem.qty-=amount;
+      logs.unshift({code:scannedItem.code,amount,person,at:new Date()});
+      $('scanActionBox').close();
+      scannedItem=null;
+      render();
+    }
+  } else {
+    const nextQty=Number(scannedItem.qty||0)+amount;
+    if(db){
+      const {data,error}=await db.from('products').update({qty:nextQty}).eq('code',scannedItem.code).select('code');
+      if(error||!data.length)return errEl.textContent=error?error.message:'لم يتم الحفظ، سجّل الدخول من جديد.';
+      $('scanActionBox').close();
+      scannedItem=null;
+      load();
+    } else {
+      scannedItem.qty=nextQty;
+      $('scanActionBox').close();
+      scannedItem=null;
+      render();
+    }
+  }
+};
+
 function render(){
   const s=$('q').value.trim();
   $('tabs').hidden=$('add').hidden=!admin;
+  $('scanPanel').hidden=!(admin&&stock);
+  if(!(admin&&stock))stopScanner();
   $('tabP').className=stock?'':'on';$('tabS').className=stock?'on':'';
   $('title').textContent=stock?'الجرد':'أصنافنا';
   $('note').textContent=db?(admin?'':'اضغط على أي صنف لعرض تفاصيله ومواصفاته.'):'وضع تجريبي: التغييرات لا تُحفظ.';
@@ -286,9 +418,12 @@ $('loginBox').querySelector('form').onsubmit=e=>{e.preventDefault();doLogin()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('asVisitor').onclick=async()=>{enter(false);$('note').textContent='جارٍ التحميل…';if(db)await db.auth.signOut({scope:'local'})};
 $('asAdmin').onclick=()=>$('loginBox').showModal();
-$('back').onclick=async()=>{if(db)await db.auth.signOut();admin=false;$('shop').hidden=true;$('home').hidden=false};
+$('back').onclick=async()=>{await stopScanner();if(db)await db.auth.signOut();admin=false;$('shop').hidden=true;$('home').hidden=false};
 $('add').onclick=()=>openEdit(null);
 $('tabP').onclick=()=>{stock=false;render()};$('tabS').onclick=()=>{stock=true;render()};
+$('startScanBtn').onclick=startScanner;
+$('stopScanBtn').onclick=stopScanner;
+$('manualScanBtn').onclick=()=>{const code=prompt('أدخل الباركود أو رمز الصنف:');if(code)handleScannedCode(code)};
 $('q').oninput=render;
 $('dWa').onclick=()=>{if(currentDetail)orderOnWhatsApp(currentDetail.name,currentDetail.price,1)};
 if(db)items=[];
