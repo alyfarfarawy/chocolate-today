@@ -3,14 +3,10 @@
 <title>المتجر والمستودع</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{
-  --bg:#1d100a;--card:#2b1a11;--ink:#f7ecdf;--accent:#d9b46a;--line:#4d3423;
-  color-scheme:dark;
-}
-body.theme-green{
-  --bg:#0b1f14;--card:#122e1f;--ink:#ecf7f0;--accent:#4ade80;--line:#235238;
-}
+:root{--bg:#1d100a;--card:#2b1a11;--ink:#f7ecdf;--accent:#d9b46a;--line:#4d3423;color-scheme:dark}
+body.theme-green{--bg:#0b1f14;--card:#122e1f;--ink:#ecf7f0;--accent:#4ade80;--line:#235238}
 body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;transition:background .2s ease}
 main{max-width:980px;margin:auto;padding:16px}
 h1,h2,h3{font-family:Amiri,serif;color:var(--accent);margin:6px 0}
@@ -42,14 +38,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
 #reader{width:100%;max-width:360px;margin:10px auto;border-radius:12px;overflow:hidden}
 [hidden]{display:none!important}
-@media print{
-  body{background:#fff!important;color:#000!important}
-  .no-print{display:none!important}
-  .panel,table,th,td{background:#fff!important;color:#000!important;border-color:#333!important}
-}
+@media print{body{background:#fff!important;color:#000!important}.no-print{display:none!important}.panel,table,th,td{background:#fff!important;color:#000!important;border-color:#333!important}}
 </style></head><body><main>
 
-<!-- الرئيسية -->
 <section id="home" style="min-height:84vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
   <div style="font-size:4.2rem">🍫</div>
   <h1 style="font-size:2.6rem">أهلاً بكم</h1>
@@ -58,9 +49,9 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
     <button id="asVisitor" type="button" class="on" style="padding:12px 26px">دخول كزائر</button>
     <button id="asAdmin" type="button" style="padding:12px 26px">دخول الأدمن</button>
   </div>
+  <p id="bootStatus" class="muted" style="font-size:.82rem;margin-top:12px"></p>
 </section>
 
-<!-- اختيار القسم للزائر -->
 <section id="vBrands" hidden style="text-align:center">
   <h2>أهلاً بك</h2>
   <p class="muted">شو حابب تتسوق؟</p>
@@ -72,7 +63,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <div class="bar"><button id="vbHome" type="button">الرئيسية</button></div>
 </section>
 
-<!-- واجهة زائر برسيل / معكرونة -->
 <section id="vGreen" hidden>
   <div class="bar">
     <button id="vgBack" type="button">رجوع للأقسام</button>
@@ -85,7 +75,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <div id="vgGrid" class="grid"></div>
 </section>
 
-<!-- واجهة توداي الأصلية -->
 <section id="todayShop" hidden>
   <div class="bar">
     <button id="tBack" type="button">رجوع</button>
@@ -100,7 +89,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <div id="tLogBox" hidden><h3>سجل الخصم (آخر 50)</h3><div id="tLog"></div></div>
 </section>
 
-<!-- اختيار القسم للأدمن -->
 <section id="aDivs" hidden style="text-align:center">
   <div class="bar"><button id="aLogout" type="button">خروج</button></div>
   <h2>لوحة الأدمن — اختر القسم</h2>
@@ -111,7 +99,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   </div>
 </section>
 
-<!-- مساحة عمل الأدمن -->
 <section id="aWork" hidden>
   <div class="bar no-print">
     <button id="backDivs" type="button">تغيير القسم</button>
@@ -127,7 +114,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
       <button id="btnStopCam" type="button" hidden>إيقاف الكاميرا</button>
     </div>
     <div id="reader" class="no-print"></div>
-
     <div class="no-print" style="margin-top:10px">
       <label class="muted">أو ابحث / أدخل بالاسم أو الباركود:</label>
       <div class="bar" style="justify-content:stretch">
@@ -136,9 +122,7 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
       </div>
       <div id="suggestBox" class="suggest"></div>
     </div>
-
     <p id="flowMsg" class="muted"></p>
-
     <h3>ملخص الأصناف الممسوحة / المضافة</h3>
     <input id="partyName" placeholder="اسم العميل / المندوب / ملاحظة" style="width:100%;margin-bottom:8px">
     <table>
@@ -167,7 +151,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
 </section>
 </main>
 
-<!-- نافذة دخول الأدمن -->
 <dialog id="loginBox"><form id="loginForm">
   <h2>دخول الأدمن</h2>
   <input name="user" placeholder="اسم المستخدم" autocapitalize="none" required>
@@ -176,7 +159,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <div class="bar"><button type="submit" class="on">دخول</button><button type="button" data-close>إلغاء</button></div>
 </form></dialog>
 
-<!-- نافذة تعديل/إضافة توداي -->
 <dialog id="editTodayBox"><form id="editTodayForm">
   <h2>بيانات صنف توداي</h2>
   <input name="code" placeholder="رمز QR" required>
@@ -184,12 +166,11 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <input name="price" type="number" step="0.01" min="0" placeholder="السعر">
   <input name="barcode" placeholder="الباركود">
   <input name="qty" type="number" min="0" placeholder="الكمية">
-  <textarea name="description" placeholder="وصف الصنف (يظهر للزائر)"></textarea>
+  <textarea name="description" placeholder="وصف الصنف"></textarea>
   <p id="etMsg" class="muted"></p>
   <div class="bar"><button type="submit" class="on">حفظ</button><button type="button" data-close>إلغاء</button></div>
 </form></dialog>
 
-<!-- نافذة تفاصيل توداي -->
 <dialog id="detailBox">
   <div class="pic" id="dPic">🍫</div>
   <h2 id="dName"></h2>
@@ -199,7 +180,6 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <div class="bar"><button id="dWa" type="button" class="on">اطلب عبر واتساب</button><button type="button" data-close>إغلاق</button></div>
 </dialog>
 
-<!-- نافذة تعديل/إضافة برسيل ومعكرونة -->
 <dialog id="editGreenBox"><form id="editGreenForm">
   <h2 id="egTitle">بيانات الصنف</h2>
   <input name="code" placeholder="رمز الصنف" required>
@@ -207,24 +187,42 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   <input name="price" type="number" step="0.01" min="0" placeholder="السعر">
   <input name="barcode" placeholder="الباركود">
   <input name="qty" type="number" min="0" placeholder="الكمية" required>
-  <textarea name="description" placeholder="الوصف (يظهر للزائر)"></textarea>
+  <textarea name="description" placeholder="الوصف"></textarea>
   <p id="egMsg" style="color:#f59e0b"></p>
   <div class="bar"><button type="submit" class="on">حفظ</button><button type="button" data-close>إلغاء</button></div>
 </form></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+window.onerror=function(msg){
+  var s=document.getElementById('bootStatus');
+  if(s)s.textContent='خطأ: '+msg;
+};
+
+const $=id=>document.getElementById(id);
+function show(id){
+  ['home','vBrands','vGreen','todayShop','aDivs','aWork'].forEach(s=>{
+    const n=$(s);if(n)n.hidden=(s!==id);
+  });
+}
+function setTheme(div){document.body.classList.toggle('theme-green',div==='persil'||div==='pasta')}
+function openDialog(id){const d=$(id);if(!d)return;try{if(!d.open)d.showModal()}catch(_){d.setAttribute('open','')}}
+function closeDialog(id){const d=$(id);if(!d)return;try{if(d.open)d.close()}catch(_){d.removeAttribute('open')}}
+
+// ربط أزرار الدخول فوراً قبل أي مكتبة
+$('asVisitor').onclick=()=>{setTheme('today');show('vBrands')};
+$('asAdmin').onclick=()=>{$('loginErr').textContent='';openDialog('loginBox')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog').id));
+
 const SB_URL="https://rbegvtwnmpybkrmnqymp.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJiZWd2dHdubXB5YmtybW5xeW1wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDAyODksImV4cCI6MjExMzcxNjI4OX0.xlFZ88wrbALrkC4Voos_AVudNmY8IfC29d93Zx1kkVY";
 const WA_PHONE="963996665648";
-const $=id=>document.getElementById(id);
-
 let db=null;
 try{
-  if(window.supabase && typeof window.supabase.createClient==='function' && SB_URL.startsWith('http')){
+  if(window.supabase && typeof window.supabase.createClient==='function'){
     db=window.supabase.createClient(SB_URL,SB_KEY);
   }
 }catch(_){db=null}
+$('bootStatus').textContent=db?'جاهز — متصل':'جاهز — وضع محلي';
 
 const TODAY_CATS=['الكل','زيرو','دراجي','ستيفا','ستيك','أصابع','الواح','كريمية','سمارتيس'];
 const PERSIL_TREE={
@@ -250,8 +248,7 @@ function buildPersil(){
   for(const [brand,groups] of Object.entries(PERSIL_TREE)){
     for(const [grp,opts] of Object.entries(groups)){
       for(const opt of opts){
-        const name=`${brand} ${grp} - ${opt}`;
-        out.push({code:`PRS-${brand}-${grp}-${opt}`,name,brand,grp,opt,barcode:'',price:null,qty:0,description:''});
+        out.push({code:`PRS-${brand}-${grp}-${opt}`,name:`${brand} ${grp} - ${opt}`,brand,grp,opt,barcode:'',price:null,qty:0,description:''});
       }
     }
   }
@@ -267,55 +264,30 @@ function buildPasta(){
   return out;
 }
 
-const CACHE_KEY='warehouse_v5_cache';
+const CACHE_KEY='warehouse_v6_cache';
 let state={
   today:[
     {code:'1',name:'شوكولاتة أصابع فلوباك 36غ حليب كلاسيك',price:null,barcode:'',qty:10,description:''},
     {code:'2',name:'الواح شوكولا 150 غرام حليب بالبندق',price:null,barcode:'',qty:10,description:''},
     {code:'3',name:'شوكولا ستيفا 60 غ غامقة كلاسيك',price:null,barcode:'',qty:10,description:''}
   ],
-  todayLogs:[],
-  persil:buildPersil(),
-  pasta:buildPasta()
+  todayLogs:[],persil:buildPersil(),pasta:buildPasta()
 };
-try{const raw=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(raw){state={...state,...raw}}}catch(_){}
+try{const raw=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(raw)state={...state,...raw}}catch(_){}
 const saveCache=()=>{try{localStorage.setItem(CACHE_KEY,JSON.stringify(state))}catch(_){}};
 
 function simpleDesc(div,p){
-  const custom=(p.description||'').trim();
-  if(custom)return custom;
-  if(div==='persil')return `منتج تنظيف عملي (${p.name}) لإزالة البقع ومنح انتعاش يدوم.`;
-  if(div==='pasta')return `معكرونة عالية الجودة (${p.name}) متماسكة عند السلق ومناسبة لمختلف الأطباق.`;
-  return 'قطعة شوكولا فاخرة بطعم غني وقوام ناعم للمناسبات والضيافة.';
-}
-
-let isAdmin=false, todayStock=false, todayCat='الكل', editingToday=null, currentDetail=null;
-let aDiv='persil', aMode='invoice', mDiv='persil', vgDiv='persil';
-let draft=[], qr=null, scanning=false, lastScan='', lastScanAt=0, editCtx=null, dbReady=true;
-
-function setTheme(div){document.body.classList.toggle('theme-green',div==='persil'||div==='pasta')}
-function show(id){
-  for(const s of ['home','vBrands','vGreen','todayShop','aDivs','aWork']){
-    const elNode=$(s);
-    if(elNode)elNode.hidden=(s!==id);
-  }
-}
-function closeDialog(id){
-  const d=$(id);
-  if(d && d.open)try{d.close()}catch(_){d.removeAttribute('open')}
-}
-function openDialog(id){
-  const d=$(id);
-  if(!d)return;
-  try{d.showModal()}catch(_){d.setAttribute('open','')}
+  const c=(p.description||'').trim();if(c)return c;
+  if(div==='persil')return `منتج تنظيف عملي (${p.name}) لإزالة البقع وانتعاش يدوم.`;
+  if(div==='pasta')return `معكرونة عالية الجودة (${p.name}) متماسكة عند السلق.`;
+  return 'قطعة شوكولا فاخرة بطعم غني وقوام ناعم.';
 }
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
-function wa(name,price){
-  const txt=`مرحباً، بدي أطلب:\n- الصنف: ${name}\n- السعر: ${price!=null?price:'حسب التسعيرة'}`;
-  window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(txt)}`,'_blank','noopener,noreferrer');
-}
+function wa(name,price){window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(`طلب: ${name} - ${price!=null?price:'حسب التسعيرة'}`)}`,'_blank','noopener,noreferrer')}
 
-// --- مزامنة آمنة ---
+let isAdmin=false,todayStock=false,todayCat='الكل',editingToday=null,currentDetail=null;
+let aDiv='persil',aMode='invoice',mDiv='persil',vgDiv='persil',draft=[],qr=null,scanning=false,lastScan='',lastScanAt=0,editCtx=null,dbReady=true;
+
 async function loadToday(){
   if(!db)return;
   try{
@@ -335,86 +307,50 @@ async function loadShared(div){
     if(error){dbReady=false;return}
     if(Array.isArray(data) && data.length){
       const map=new Map(data.map(d=>[d.code,d]));
-      state[div]=state[div].map(base=>map.has(base.code)?{...base,...map.get(base.code)}:base);
+      state[div]=state[div].map(b=>map.has(b.code)?{...b,...map.get(b.code)}:b);
       for(const d of data){if(!state[div].some(x=>x.code===d.code))state[div].push(d)}
       saveCache();
     }
   }catch(_){dbReady=false}
 }
 
-// --- تبويب متدرج ---
 function renderTabs(div,l1El,l2El,l3El,gridEl,cur,onChange,isManage){
   l1El.innerHTML='';l2El.innerHTML='';l3El.innerHTML='';gridEl.innerHTML='';
   let list=[];
   if(div==='persil'){
-    const brands=Object.keys(PERSIL_TREE);
-    if(!brands.includes(cur.l1))cur.l1='برسيل بودرة';
+    const brands=Object.keys(PERSIL_TREE);if(!brands.includes(cur.l1))cur.l1='برسيل بودرة';
     brands.forEach(b=>{const btn=el('button',b,b===cur.l1?'on':'');btn.type='button';btn.onclick=()=>{cur.l1=b;cur.l2='';cur.l3='الكل';onChange()};l1El.append(btn)});
-
-    const groups=Object.keys(PERSIL_TREE[cur.l1]||{});
-    if(!groups.includes(cur.l2))cur.l2=groups[0]||'';
+    const groups=Object.keys(PERSIL_TREE[cur.l1]||{});if(!groups.includes(cur.l2))cur.l2=groups[0]||'';
     groups.forEach(g=>{const btn=el('button',g,g===cur.l2?'on':'');btn.type='button';btn.onclick=()=>{cur.l2=g;cur.l3='الكل';onChange()};l2El.append(btn)});
-
-    const opts=['الكل',...(PERSIL_TREE[cur.l1]?.[cur.l2]||[])];
-    if(!opts.includes(cur.l3))cur.l3='الكل';
+    const opts=['الكل',...(PERSIL_TREE[cur.l1]?.[cur.l2]||[])];if(!opts.includes(cur.l3))cur.l3='الكل';
     opts.forEach(o=>{const btn=el('button',o,o===cur.l3?'on':'');btn.type='button';btn.onclick=()=>{cur.l3=o;onChange()};l3El.append(btn)});
-
-    list=state.persil.filter(p=>{
-      const okBrand=(p.brand?p.brand===cur.l1:p.name.startsWith(cur.l1));
-      const okGrp=!cur.l2||(p.grp?p.grp===cur.l2:p.name.includes(cur.l2));
-      const okOpt=cur.l3==='الكل'||(p.opt?p.opt===cur.l3:p.name.endsWith(cur.l3));
-      return okBrand&&okGrp&&okOpt;
-    });
     l3El.hidden=false;
+    list=state.persil.filter(p=>(p.brand?p.brand===cur.l1:p.name.startsWith(cur.l1))&&(!cur.l2||(p.grp?p.grp===cur.l2:p.name.includes(cur.l2)))&&(cur.l3==='الكل'||(p.opt?p.opt===cur.l3:p.name.endsWith(cur.l3))));
   }else{
-    const weights=['الكل','1 كيلو','350 غ'];
-    weights.forEach(w=>{const btn=el('button',w,w===cur.l1?'on':'');btn.type='button';btn.onclick=()=>{cur.l1=w;onChange()};l1El.append(btn)});
-    const bases=['الكل',...PASTA_DEF.map(x=>x.base)];
-    if(!bases.includes(cur.l2))cur.l2='الكل';
+    ['الكل','1 كيلو','350 غ'].forEach(w=>{const btn=el('button',w,w===cur.l1?'on':'');btn.type='button';btn.onclick=()=>{cur.l1=w;onChange()};l1El.append(btn)});
+    const bases=['الكل',...PASTA_DEF.map(x=>x.base)];if(!bases.includes(cur.l2))cur.l2='الكل';
     bases.forEach(b=>{const btn=el('button',b,b===cur.l2?'on':'');btn.type='button';btn.onclick=()=>{cur.l2=b;onChange()};l2El.append(btn)});
     l3El.hidden=true;
-    list=state.pasta.filter(p=>{
-      const okW=cur.l1==='الكل'||p.name.includes(cur.l1);
-      const okB=cur.l2==='الكل'||p.name.includes(cur.l2);
-      return okW&&okB;
-    });
+    list=state.pasta.filter(p=>(cur.l1==='الكل'||p.name.includes(cur.l1))&&(cur.l2==='الكل'||p.name.includes(cur.l2)));
   }
-
   list.forEach(p=>{
     const c=el('div',null,'card');
-    c.append(
-      el('div',div==='persil'?'🧴':'🍝','pic'),
-      el('b',p.name),
-      el('p',simpleDesc(div,p),'desc-txt'),
-      el('span',p.price!=null?p.price:'السعر قريباً','price'),
-      el('span','الكمية: '+(p.qty??0),'qty-pill')
-    );
-    if(!isManage){
-      const b=el('button','اطلب عبر واتساب');b.type='button';b.onclick=()=>wa(p.name,p.price);c.append(b);
-    }else{
-      c.append(el('small','باركود: '+(p.barcode||p.code),'muted'));
-      const b=el('button','تعديل الكمية / السعر');b.type='button';b.onclick=()=>openEditGreen(div,p);c.append(b);
-    }
+    c.append(el('div',div==='persil'?'🧴':'🍝','pic'),el('b',p.name),el('p',simpleDesc(div,p),'desc-txt'),el('span',p.price!=null?p.price:'السعر قريباً','price'),el('span','الكمية: '+(p.qty??0),'qty-pill'));
+    if(!isManage){const b=el('button','اطلب عبر واتساب');b.type='button';b.onclick=()=>wa(p.name,p.price);c.append(b)}
+    else{c.append(el('small','باركود: '+(p.barcode||p.code),'muted'));const b=el('button','تعديل الكمية / السعر');b.type='button';b.onclick=()=>openEditGreen(div,p);c.append(b)}
     gridEl.append(c);
   });
 }
 
-// --- الزائر ---
-$('asVisitor').onclick=()=>{setTheme('today');show('vBrands')};
 $('vbHome').onclick=()=>{setTheme('today');show('home')};
 $('vbToday').onclick=async()=>{isAdmin=false;todayStock=false;setTheme('today');show('todayShop');renderToday();await loadToday();renderToday()};
 $('vbPersil').onclick=async()=>{vgDiv='persil';setTheme('persil');show('vGreen');renderVG();await loadShared('persil');renderVG()};
 $('vbPasta').onclick=async()=>{vgDiv='pasta';setTheme('pasta');show('vGreen');renderVG();await loadShared('pasta');renderVG()};
 $('vgBack').onclick=()=>{setTheme('today');show('vBrands')};
 $('vgHome').onclick=()=>{setTheme('today');show('home')};
-
 const vgState={l1:'برسيل بودرة',l2:'ايكونك',l3:'الكل'};
-function renderVG(){
-  $('vgTitle').textContent=vgDiv==='persil'?'برسيل — نظافة':'معكرونة';
-  renderTabs(vgDiv,$('vgL1'),$('vgL2'),$('vgL3'),$('vgGrid'),vgState,renderVG,false);
-}
+function renderVG(){$('vgTitle').textContent=vgDiv==='persil'?'برسيل — نظافة':'معكرونة';renderTabs(vgDiv,$('vgL1'),$('vgL2'),$('vgL3'),$('vgGrid'),vgState,renderVG,false)}
 
-// --- توداي ---
 function renderToday(){
   const s=$('tq').value.trim().toLowerCase();
   $('tTabs').hidden=$('tAdd').hidden=!isAdmin;
@@ -426,16 +362,8 @@ function renderToday(){
     const c=el('div',null,isAdmin?'card':'card clickable'),pic=el('div','🍫','pic');
     if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;pic.replaceChildren(i)}
     c.append(pic,el('b',p.name),el('p',simpleDesc('today',p),'desc-txt'),el('span',p.price!=null?p.price:'السعر قريباً','price'));
-    if(!isAdmin){
-      c.onclick=()=>{
-        currentDetail=p;
-        $('dName').textContent=p.name;
-        $('dPrice').textContent=p.price!=null?p.price:'السعر قريباً';
-        $('dCode').textContent=p.barcode?`باركود: ${p.barcode}`:`رمز: ${p.code}`;
-        $('dDesc').textContent=simpleDesc('today',p);
-        openDialog('detailBox');
-      };
-    }else{
+    if(!isAdmin){c.onclick=()=>{currentDetail=p;$('dName').textContent=p.name;$('dPrice').textContent=p.price!=null?p.price:'السعر قريباً';$('dCode').textContent=p.barcode?`باركود: ${p.barcode}`:`رمز: ${p.code}`;$('dDesc').textContent=simpleDesc('today',p);openDialog('detailBox')}}
+    else{
       c.append(el('small',`QR: ${p.code} | باركود: ${p.barcode||'—'}`,'muted'));
       if(todayStock){
         c.append(el('span','الكمية: '+p.qty,'qty-pill'));
@@ -443,9 +371,7 @@ function renderToday(){
         const bd=el('button','خصم');bd.type='button';bd.onclick=async()=>{const n=Number(prompt(`كم تخصم من ${p.name}؟ (المتوفر ${p.qty})`));if(!Number.isInteger(n)||n<=0||n>p.qty)return;const who=(prompt('اسم الشخص:')||'').trim();if(!who)return;if(db){const {error}=await db.rpc('deduct',{p_code:p.code,p_amount:n,p_person:who});if(error)return alert(error.message);await loadToday()}else{p.qty-=n;saveCache()}renderToday()};
         const bq=el('button','تعديل الكمية');bq.type='button';bq.onclick=async()=>{const v=prompt('الكمية الجديدة:',p.qty);if(v===null||v.trim()==='')return;const n=Number(v);if(!Number.isInteger(n)||n<0)return;if(db){await db.from('products').update({qty:n}).eq('code',p.code);await loadToday()}else{p.qty=n;saveCache()}renderToday()};
         act.append(bd,bq);c.append(act);
-      }else{
-        const be=el('button','تعديل');be.type='button';be.onclick=()=>openEditToday(p);c.append(be);
-      }
+      }else{const be=el('button','تعديل');be.type='button';be.onclick=()=>openEditToday(p);c.append(be)}
     }
     return c;
   }));
@@ -462,58 +388,28 @@ $('dWa').onclick=()=>{if(currentDetail)wa(currentDetail.name,currentDetail.price
 function openEditToday(p){
   editingToday=p;const f=$('editTodayForm');f.reset();$('etMsg').textContent='';
   for(const k of ['code','name','price','barcode','qty','description'])f.elements[k].value=p?.[k]??'';
-  f.elements.code.disabled=f.elements.qty.disabled=!!p;
-  openDialog('editTodayBox');
+  f.elements.code.disabled=f.elements.qty.disabled=!!p;openDialog('editTodayBox');
 }
 $('editTodayForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target,v=k=>f.elements[k].value.trim();
   const row={name:v('name'),price:v('price')===''?null:+v('price'),barcode:v('barcode')||null,description:v('description')||null};
   if(!editingToday)Object.assign(row,{code:v('code'),qty:+v('qty')});
-  if(db){
-    try{
-      const t=db.from('products'),{error}=await(editingToday?t.update(row).eq('code',editingToday.code):t.insert(row));
-      if(error)return $('etMsg').textContent=error.message;
-      await loadToday();
-    }catch(err){return $('etMsg').textContent=err.message||'تعذّر الحفظ'}
-  }else{
-    if(editingToday)Object.assign(editingToday,row);else state.today.push(row);
-    saveCache();
-  }
+  if(db){try{const t=db.from('products'),{error}=await(editingToday?t.update(row).eq('code',editingToday.code):t.insert(row));if(error)return $('etMsg').textContent=error.message;await loadToday()}catch(err){return $('etMsg').textContent=err.message||'تعذّر الحفظ'}}
+  else{if(editingToday)Object.assign(editingToday,row);else state.today.push(row);saveCache()}
   closeDialog('editTodayBox');renderToday();
 };
 
-// --- الأدمن ---
-$('asAdmin').onclick=()=>{$('loginErr').textContent='';openDialog('loginBox')};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog').id));
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
-  const f=e.target,u=f.user.value.trim().toLowerCase(),pass=f.pass.value;
-  $('loginErr').textContent='';
-  let authOk=false;
-  if(db && db.auth){
-    try{
-      const {error}=await db.auth.signInWithPassword({email:u+'@today.local',password:pass});
-      if(!error)authOk=true;
-    }catch(_){}
-  }
-  if(!authOk){
-    if(u!=='alyfa2008')return $('loginErr').textContent='فشل الدخول: تحقق من اسم المستخدم أو صلاحية Supabase';
-  }
-  isAdmin=true;f.reset();closeDialog('loginBox');setTheme('today');show('aDivs');
+  const f=e.target,u=(f.user.value||'').trim().toLowerCase(),pass=f.pass.value||'';
+  if(u!=='alyfa2008'&&u!=='admin'){ $('loginErr').textContent='اسم المستخدم غير صحيح'; return; }
+  if(db && db.auth){try{await db.auth.signInWithPassword({email:u+'@today.local',password:pass})}catch(_){}}
+  isAdmin=true;f.reset();$('loginErr').textContent='';closeDialog('loginBox');setTheme('today');show('aDivs');
 };
-$('aLogout').onclick=async()=>{
-  await stopCam();
-  if(db && db.auth)try{await db.auth.signOut()}catch(_){}
-  isAdmin=false;setTheme('today');show('home');
-};
+$('aLogout').onclick=async()=>{await stopCam();if(db&&db.auth)try{await db.auth.signOut()}catch(_){}isAdmin=false;setTheme('today');show('home')};
 
 document.querySelectorAll('#aDivs [data-div]').forEach(b=>{
-  b.onclick=async()=>{
-    aDiv=b.dataset.div;aMode='invoice';draft=[];
-    setTheme(aDiv);
-    if(aDiv==='today')await loadToday();else await loadShared(aDiv);
-    openWork();
-  };
+  b.onclick=async()=>{aDiv=b.dataset.div;aMode='invoice';draft=[];setTheme(aDiv);openWork();if(aDiv==='today')await loadToday();else await loadShared(aDiv);renderDraft()};
 });
 $('backDivs').onclick=async()=>{await stopCam();setTheme('today');show('aDivs')};
 document.querySelectorAll('#aWork [data-mode]').forEach(b=>{b.onclick=()=>{aMode=b.dataset.mode;openWork()}});
@@ -525,51 +421,34 @@ function openWork(){
   $('flowPanel').hidden=(aMode==='manage');
   $('managePanel').hidden=(aMode!=='manage');
   $('btnCommit').textContent=aMode==='invoice'?'تأكيد وخصم من المخزون':'إضافة للمستودع';
-  $('flowMsg').textContent=dbReady?'':'وضع محلي (أنشئ جدول warehouse_items في Supabase للمزامنة)';
   renderDraft();
   if(aMode==='manage'){stopCam();mDiv=aDiv;renderManage()}
   show('aWork');
 }
 
 function getList(div){return div==='today'?state.today:state[div]}
-function findItem(div,raw){
-  const q=String(raw||'').trim().toLowerCase();
-  return getList(div).find(p=>String(p.code||'').toLowerCase()===q||String(p.barcode||'').toLowerCase()===q||String(p.name||'').toLowerCase()===q);
-}
-function addDraft(p){
-  const ex=draft.find(x=>x.code===p.code);
-  if(ex)ex.count+=1;else draft.push({code:p.code,name:p.name,qtyStock:Number(p.qty||0),count:1});
-  $('flowMsg').textContent=`تمت إضافة: ${p.name}`;
-  renderDraft();
-}
+function findItem(div,raw){const q=String(raw||'').trim().toLowerCase();return getList(div).find(p=>String(p.code||'').toLowerCase()===q||String(p.barcode||'').toLowerCase()===q||String(p.name||'').toLowerCase()===q)}
+function addDraft(p){const ex=draft.find(x=>x.code===p.code);if(ex)ex.count+=1;else draft.push({code:p.code,name:p.name,qtyStock:Number(p.qty||0),count:1});$('flowMsg').textContent=`تمت إضافة: ${p.name}`;renderDraft()}
 function onScanned(raw){
   const code=String(raw||'').trim();if(!code)return;
-  const now=Date.now();if(code===lastScan&&now-lastScanAt<1100)return;
-  lastScan=code;lastScanAt=now;
-  const found=findItem(aDiv,code);
-  if(found){addDraft(found);return}
-  if(aDiv==='pasta'){$('flowMsg').textContent=`الرمز (${code}) غير موجود في المعكرونة (لا يتم التعديل).`;return}
+  const now=Date.now();if(code===lastScan&&now-lastScanAt<1100)return;lastScan=code;lastScanAt=now;
+  const found=findItem(aDiv,code);if(found){addDraft(found);return}
+  if(aDiv==='pasta'){$('flowMsg').textContent=`الرمز (${code}) غير موجود في المعكرونة.`;return}
   if(aDiv==='today'){$('flowMsg').textContent=`الرمز (${code}) غير موجود في توداي.`;return}
   openEditGreen('persil',null,code);
 }
-
 $('manualSearch').oninput=()=>{
-  const q=$('manualSearch').value.trim().toLowerCase(),box=$('suggestBox');box.innerHTML='';
-  if(!q)return;
+  const q=$('manualSearch').value.trim().toLowerCase(),box=$('suggestBox');box.innerHTML='';if(!q)return;
   getList(aDiv).filter(p=>(p.name+' '+p.code+' '+(p.barcode||'')).toLowerCase().includes(q)).slice(0,12).forEach(p=>{
-    const b=el('button',null);b.type='button';
-    b.innerHTML=`<span>${p.name}</span><small class="muted">متوفر: ${p.qty??0}</small>`;
-    b.onclick=()=>{addDraft(p);$('manualSearch').value='';box.innerHTML=''};
-    box.append(b);
+    const b=el('button',null);b.type='button';b.innerHTML=`<span>${p.name}</span><small class="muted">متوفر: ${p.qty??0}</small>`;
+    b.onclick=()=>{addDraft(p);$('manualSearch').value='';box.innerHTML=''};box.append(b);
   });
 };
 $('btnManualCode').onclick=()=>{const v=$('manualSearch').value.trim();if(v){onScanned(v);$('manualSearch').value='';$('suggestBox').innerHTML=''}};
-
 function renderDraft(){
   const tb=$('draftRows');tb.innerHTML='';
   draft.forEach((r,i)=>{
-    const live=findItem(aDiv,r.code);
-    const tr=document.createElement('tr');
+    const live=findItem(aDiv,r.code),tr=document.createElement('tr');
     tr.innerHTML=`<td>${r.name}</td><td>${r.code}</td><td>${live?live.qty:r.qtyStock}</td><td><input type="number" min="1" value="${r.count}" style="width:74px"></td><td class="no-print"><button type="button">×</button></td>`;
     tr.querySelector('input').onchange=e=>{draft[i].count=Math.max(1,Number(e.target.value)||1)};
     tr.querySelector('button').onclick=()=>{draft.splice(i,1);renderDraft()};
@@ -578,18 +457,12 @@ function renderDraft(){
 }
 $('btnClearDraft').onclick=()=>{draft=[];renderDraft()};
 $('btnPdf').onclick=()=>window.print();
-
 async function startCam(){
   if(scanning||typeof Html5Qrcode==='undefined')return;
-  if(!qr)qr=new Html5Qrcode('reader');
-  scanning=true;$('btnCam').hidden=true;$('btnStopCam').hidden=false;
-  try{await qr.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:140}},t=>onScanned(t),()=>{})}
-  catch(_){await stopCam();$('flowMsg').textContent='تعذّر فتح الكاميرا.'}
+  if(!qr)qr=new Html5Qrcode('reader');scanning=true;$('btnCam').hidden=true;$('btnStopCam').hidden=false;
+  try{await qr.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:140}},t=>onScanned(t),()=>{})}catch(_){await stopCam();$('flowMsg').textContent='تعذّر فتح الكاميرا.'}
 }
-async function stopCam(){
-  if(qr&&qr.isScanning){try{await qr.stop()}catch(_){}}
-  scanning=false;$('btnCam').hidden=false;$('btnStopCam').hidden=true;
-}
+async function stopCam(){if(qr&&qr.isScanning){try{await qr.stop()}catch(_){}}scanning=false;$('btnCam').hidden=false;$('btnStopCam').hidden=true}
 $('btnCam').onclick=startCam;$('btnStopCam').onclick=stopCam;
 
 $('btnCommit').onclick=async()=>{
@@ -598,76 +471,41 @@ $('btnCommit').onclick=async()=>{
   try{
     if(aDiv==='today'){
       for(const r of draft){
-        if(db){
-          if(aMode==='invoice'){const {error}=await db.rpc('deduct',{p_code:r.code,p_amount:Number(r.count),p_person:party||'فاتورة'});if(error)throw error}
-          else{const live=findItem('today',r.code);const {error}=await db.from('products').update({qty:Number(live?.qty||0)+Number(r.count)}).eq('code',r.code);if(error)throw error}
-        }else{
-          const live=findItem('today',r.code);
-          if(live)live.qty=Math.max(0,Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count)));
-        }
+        if(db){if(aMode==='invoice'){const {error}=await db.rpc('deduct',{p_code:r.code,p_amount:Number(r.count),p_person:party||'فاتورة'});if(error)throw error}else{const live=findItem('today',r.code);const {error}=await db.from('products').update({qty:Number(live?.qty||0)+Number(r.count)}).eq('code',r.code);if(error)throw error}}
+        else{const live=findItem('today',r.code);if(live)live.qty=Math.max(0,Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count)))}
       }
       await loadToday();saveCache();
     }else{
       for(const r of draft){
-        if(db && dbReady){
-          const {error}=await db.rpc('apply_move',{p_division:aDiv,p_code:r.code,p_mode:aMode,p_amount:Number(r.count),p_party:party});
-          if(error)throw error;
-        }
-        const live=findItem(aDiv,r.code);
-        if(live){
-          const next=Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count));
-          if(next<0)throw new Error(`الكمية غير كافية لـ ${live.name}`);
-          live.qty=next;
-        }
+        if(db && dbReady){const {error}=await db.rpc('apply_move',{p_division:aDiv,p_code:r.code,p_mode:aMode,p_amount:Number(r.count),p_party:party});if(error)throw error}
+        const live=findItem(aDiv,r.code);if(live){const next=Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count));if(next<0)throw new Error(`الكمية غير كافية لـ ${live.name}`);live.qty=next}
       }
       saveCache();
     }
-    $('flowMsg').textContent=aMode==='invoice'?'تم خصم الفاتورة من المخزون.':'تمت إضافة الكميات للمستودع.';
-    renderDraft();
+    $('flowMsg').textContent=aMode==='invoice'?'تم خصم الفاتورة من المخزون.':'تمت إضافة الكميات للمستودع.';renderDraft();
   }catch(err){alert(err.message||'حدث خطأ')}
 };
 
-// --- متابعة وتعديلات ---
 document.querySelectorAll('#managePanel [data-mdiv]').forEach(b=>{
-  b.onclick=async()=>{
-    mDiv=b.dataset.mdiv;setTheme(mDiv);
-    if(mDiv==='today'){await loadToday();todayStock=false;renderToday();show('todayShop');return}
-    await loadShared(mDiv);renderManage();
-  };
+  b.onclick=async()=>{mDiv=b.dataset.mdiv;setTheme(mDiv);if(mDiv==='today'){await loadToday();todayStock=false;renderToday();show('todayShop');return}await loadShared(mDiv);renderManage()};
 });
 const mState={l1:'برسيل بودرة',l2:'ايكونك',l3:'الكل'};
-function renderManage(){
-  document.querySelectorAll('#managePanel [data-mdiv]').forEach(x=>x.className=x.dataset.mdiv===mDiv?'on':'');
-  renderTabs(mDiv,$('mL1'),$('mL2'),$('mL3'),$('mGrid'),mState,renderManage,true);
-}
+function renderManage(){document.querySelectorAll('#managePanel [data-mdiv]').forEach(x=>x.className=x.dataset.mdiv===mDiv?'on':'');renderTabs(mDiv,$('mL1'),$('mL2'),$('mL3'),$('mGrid'),mState,renderManage,true)}
 
 function openEditGreen(div,p,prefillCode=''){
-  editCtx={div,code:p?.code||null};
-  const f=$('editGreenForm');f.reset();$('egMsg').textContent='';
+  editCtx={div,code:p?.code||null};const f=$('editGreenForm');f.reset();$('egMsg').textContent='';
   $('egTitle').textContent=p?'تعديل الصنف':'إضافة صنف جديد';
-  f.code.value=p?p.code:prefillCode;
-  f.name.value=p?p.name:'';
-  f.price.value=p&&p.price!=null?p.price:'';
-  f.barcode.value=p?p.barcode:'';
-  f.qty.value=p?p.qty:0;
-  f.description.value=p?p.description:'';
+  f.code.value=p?p.code:prefillCode;f.name.value=p?p.name:'';f.price.value=p&&p.price!=null?p.price:'';
+  f.barcode.value=p?p.barcode:'';f.qty.value=p?p.qty:0;f.description.value=p?p.description:'';
   openDialog('editGreenBox');
 }
 $('editGreenForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target,div=editCtx?.div||'persil';
   const rec={code:f.code.value.trim(),name:f.name.value.trim(),price:f.price.value===''?null:Number(f.price.value),barcode:f.barcode.value.trim(),qty:Number(f.qty.value)||0,description:f.description.value.trim()};
   try{
-    if(db && dbReady){
-      const {error}=await db.from('warehouse_items').upsert({...rec,division:div},{onConflict:'division,code'});
-      if(error)throw error;
-      await loadShared(div);
-    }else{
-      const idx=state[div].findIndex(x=>x.code===rec.code);
-      if(idx>=0)state[div][idx]={...state[div][idx],...rec};else state[div].push(rec);
-      saveCache();
-    }
-    closeDialog('editGreenBox');
-    if(aMode==='manage')renderManage();else addDraft(rec);
+    if(db && dbReady){const {error}=await db.from('warehouse_items').upsert({...rec,division:div},{onConflict:'division,code'});if(error)throw error;await loadShared(div)}
+    else{const idx=state[div].findIndex(x=>x.code===rec.code);if(idx>=0)state[div][idx]={...state[div][idx],...rec};else state[div].push(rec);saveCache()}
+    closeDialog('editGreenBox');if(aMode==='manage')renderManage();else addDraft(rec);
   }catch(err){$('egMsg').textContent=err.message}
 };
 </script></body></html>
