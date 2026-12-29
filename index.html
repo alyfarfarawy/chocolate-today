@@ -427,4 +427,50 @@ $('manualScanBtn').onclick=()=>{const code=prompt('أدخل الباركود أ�
 $('q').oninput=render;
 $('dWa').onclick=()=>{if(currentDetail)orderOnWhatsApp(currentDetail.name,currentDetail.price,1)};
 if(db)items=[];
+(()=>{
+const goChoco=$('asVisitor').onclick;
+const box=el('section');box.hidden=true;box.style.textAlign='center';
+document.querySelector('main').append(box);
+const COL=['أسود','أزرق','لافندر'],KG=['2 كغ','4 كغ','6 كغ'],SC=['لافندر','صنوبر'];
+const P={
+  'بريل':{'650 مل':['أزرق','ليمون','تفاح','لافندر'],'1200 مل':['أزرق','ليمون','تفاح']},
+  'برسيل جل':{'1 لتر':COL,'2 لتر':COL,'3 لتر':COL,'4 لتر':COL},
+  'برسيل بودرة':{'ايكونك':KG,'كلاسيك':KG},
+  'سومات':{'ملمع':['500 مل','960 مل'],'ملح جلايات':['عبوة'],'أقراص':['63 قرص','26 قرص']},
+  'جنرال':{'50':SC,'150':SC}
+};
+function btn(t,fn,on){const b=el('button',t,on?'on':'');b.type='button';b.onclick=fn;return b}
+function bar(...x){const d=el('div',null,'bar');d.append(...x);return d}
+function show(title,sub,...nodes){
+  $('home').hidden=true;$('shop').hidden=true;box.hidden=false;
+  box.replaceChildren(el('h2',title),el('p',sub),...nodes);
+}
+function home(){box.hidden=true;$('home').hidden=false}
+function brands(){
+  show('أهلاً بك','شو حابب تتسوق؟',
+    bar(btn('برسيل',()=>persil()),
+        btn('شوكولا توداي',()=>{box.hidden=true;goChoco()}),
+        btn('معكرونة',()=>show('معكرونة','قريباً…',bar(btn('رجوع',brands))))),
+    bar(btn('الرئيسية',home)));
+}
+function persil(c,g){
+  const nodes=[bar(...Object.keys(P).map(k=>btn(k,()=>persil(k),k===c)))];
+  if(c){
+    const groups=Object.keys(P[c]);g=g||groups[0];
+    nodes.push(bar(...groups.map(k=>btn(k,()=>persil(c,k),k===g))));
+    const grid=el('div');
+    grid.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:10px';
+    grid.append(...P[c][g].map(o=>{
+      const name=`${c} ${g} - ${o}`,card=el('div',null,'card');
+      card.append(el('div','🧴','pic'),el('b',name),
+        btn('اطلب عبر واتساب',()=>orderOnWhatsApp(name,null,1)));
+      return card;
+    }));
+    nodes.push(grid);
+  }
+  nodes.push(bar(btn('رجوع',brands)));
+  show('برسيل - نظافة','ماذا تفضل تسوق؟',...nodes);
+}
+$('asVisitor').onclick=brands;
+})();
 </script></body></html>
