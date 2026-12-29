@@ -1,59 +1,107 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شوكولا توداي — إدارة المستودع</title>
+<title>المتجر والمستودع</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
-:root{--bg:#1d100a;--card:#2b1a11;--ink:#f7ecdf;--gold:#d9b46a;--line:#4d3423;color-scheme:dark}
-body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+:root{
+  --bg:#1d100a;--card:#2b1a11;--ink:#f7ecdf;--accent:#d9b46a;--line:#4d3423;
+  color-scheme:dark;
+}
+body.theme-green{
+  --bg:#0b1f14;--card:#122e1f;--ink:#ecf7f0;--accent:#4ade80;--line:#235238;
+}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;transition:background .25s ease}
 main{max-width:940px;margin:auto;padding:16px}
-h1,h2,h3{font-family:Amiri,serif;color:var(--gold);margin:6px 0}
+h1,h2,h3{font-family:Amiri,serif;color:var(--accent);margin:6px 0}
 input,textarea,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box}
 textarea{width:100%;min-height:76px;resize:vertical}
-button{border-color:var(--gold);color:var(--gold);cursor:pointer}
-button.on{background:var(--gold);color:var(--bg);font-weight:700}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+button{border-color:var(--accent);color:var(--accent);cursor:pointer;transition:transform .15s ease,background .15s ease}
+button:hover{transform:translateY(-1px)}
+button.on{background:var(--accent);color:var(--bg);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:center;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:6px}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--accent)}
+.pic{height:125px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:2.8rem;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.price{color:var(--gold);font-weight:700}
-.muted{opacity:.8;font-size:.9rem}
+.price{color:var(--accent);font-weight:700}
+.muted{opacity:.82;font-size:.9rem}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.actions button{flex:1;padding:7px 8px;font-size:.88rem}
+.suggest{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:210px;overflow:auto}
+.suggest button{text-align:right;display:flex;justify-content:space-between;align-items:center;border-color:var(--line);color:var(--ink)}
+.suggest button:hover{border-color:var(--accent);color:var(--accent)}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{border:1px solid var(--line);padding:8px;text-align:right}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:16px;width:min(94vw,440px);padding:18px}
-dialog::backdrop{background:rgba(15,8,4,.75)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--accent);border-radius:16px;width:min(94vw,420px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.72)}
 dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
+#reader{width:100%;max-width:360px;margin:10px auto;border-radius:12px;overflow:hidden}
 [hidden]{display:none!important}
 @media print{
-  body{background:#fff;color:#000}
+  body{background:#fff!important;color:#000!important}
   .no-print{display:none!important}
-  .panel,table,th,td{border-color:#333;color:#000;background:#fff}
+  .panel,table,th,td{background:#fff!important;color:#000!important;border-color:#333!important}
 }
 </style></head><body><main>
-<section id="home" style="min-height:80vh;display:grid;place-content:center;text-align:center">
-  <div style="font-size:4.2rem">🍫</div>
-  <h1>شوكولا توداي</h1>
-  <p class="muted">نظام عرض وطلب ومتابعة مخزون</p>
+
+<!-- الرئيسية -->
+<section id="home" style="min-height:86vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <div style="font-size:4.4rem">🍫</div>
+  <h1 style="font-size:2.6rem">أهلاً بكم</h1>
+  <p class="muted">شوكولا توداي • برسيل • معكرونة</p>
   <div class="bar">
-    <button id="asVisitor" class="on">دخول كزائر</button>
-    <button id="asAdmin">دخول الأدمن</button>
+    <button id="asVisitor" class="on" style="padding:12px 26px">دخول كزائر</button>
+    <button id="asAdmin" style="padding:12px 26px">دخول الأدمن</button>
   </div>
 </section>
 
-<section id="visitorView" hidden>
-  <div class="bar no-print">
-    <button id="vHome">الرئيسية</button>
-    <button id="vPersil" class="on">برسيل</button>
-    <button id="vToday">توداي</button>
-    <button id="vPasta">معكرونة</button>
+<!-- اختيار القسم للزائر -->
+<section id="vBrands" hidden style="text-align:center">
+  <h2>أهلاً بك</h2>
+  <p class="muted">شو حابب تتسوق؟</p>
+  <div class="bar">
+    <button id="vbPersil" class="on">برسيل</button>
+    <button id="vbToday" class="on">شوكولا توداي</button>
+    <button id="vbPasta" class="on">معكرونة</button>
   </div>
-  <h2 id="vTitle"></h2>
-  <div id="vBody"></div>
+  <div class="bar"><button id="vbHome">الرئيسية</button></div>
 </section>
 
-<section id="adminDivPicker" hidden>
+<!-- واجهة زائر برسيل / معكرونة (مرتبة) -->
+<section id="vGreen" hidden>
+  <div class="bar">
+    <button id="vgBack">رجوع للأقسام</button>
+    <button id="vgHome">الرئيسية</button>
+  </div>
+  <h2 id="vgTitle"></h2>
+  <div id="vgFilters" class="bar"></div>
+  <div id="vgSubFilters" class="bar"></div>
+  <div id="vgGrid" class="grid"></div>
+</section>
+
+<!-- واجهة توداي الأصلية (زائر + أدمن توداي الأصلي) -->
+<section id="todayShop" hidden>
+  <div class="bar">
+    <button id="tBack">رجوع</button>
+    <span id="tTabs" hidden><button id="tabP" class="on">الأصناف</button> <button id="tabS">الجرد</button></span>
+    <button id="tAdd" hidden>+ صنف جديد</button>
+  </div>
+  <h2 id="tTitle"></h2>
+  <p id="tNote" class="muted"></p>
+  <input id="tq" type="search" placeholder="ابحث بالاسم أو الباركود" style="width:100%">
+  <div class="bar" id="tCats"></div>
+  <div id="tGrid" class="grid"></div>
+  <div id="tLogBox" hidden><h3>سجل الخصم (آخر 50)</h3><div id="tLog"></div></div>
+</section>
+
+<!-- اختيار القسم للأدمن -->
+<section id="aDivs" hidden style="text-align:center">
   <div class="bar"><button id="aLogout">خروج</button></div>
-  <h2>اختر القسم</h2>
+  <h2>لوحة الأدمن — اختر القسم</h2>
   <div class="bar">
     <button class="on" data-div="persil">برسيل</button>
     <button class="on" data-div="today">توداي</button>
@@ -61,39 +109,49 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
   </div>
 </section>
 
-<section id="adminWork" hidden>
+<!-- مساحة عمل الأدمن (3 خيارات) -->
+<section id="aWork" hidden>
   <div class="bar no-print">
     <button id="backDivs">تغيير القسم</button>
-    <button data-mode="invoice" class="on">1. طلب / فاتورة (خصم)</button>
-    <button data-mode="inbound">2. إدخال كميات (توريد)</button>
-    <button data-mode="manage">3. متابعة وتعديلات</button>
+    <button data-mode="invoice" class="on">طلب / فاتورة (خصم)</button>
+    <button data-mode="inbound">إدخال كميات (توريد)</button>
+    <button data-mode="manage">متابعة وتعديلات</button>
   </div>
   <h2 id="workTitle"></h2>
 
+  <!-- طلب/فاتورة أو إدخال كميات -->
   <div id="flowPanel" class="panel">
     <div class="bar no-print">
-      <button id="btnCam" class="on">فتح الكاميرا (مسح مستمر)</button>
+      <button id="btnCam" class="on">مسح الباركود بالكاميرا (مستمر)</button>
       <button id="btnStopCam" hidden>إيقاف الكاميرا</button>
-      <input id="manualCode" placeholder="إدخال باركود / رمز يدوي" style="max-width:220px">
-      <button id="btnAddManual">إضافة للقائمة</button>
     </div>
-    <div id="reader" style="max-width:360px;margin:10px auto"></div>
+    <div id="reader" class="no-print"></div>
+
+    <div class="no-print" style="margin-top:10px">
+      <label class="muted">أو أدخل بالاسم / الباركود يدوياً:</label>
+      <div class="bar" style="justify-content:stretch">
+        <input id="manualSearch" placeholder="اكتب اسم الصنف أو الباركود..." style="flex:1">
+        <button id="btnManualCode">بحث / إضافة</button>
+      </div>
+      <div id="suggestBox" class="suggest"></div>
+    </div>
+
     <p id="flowMsg" class="muted"></p>
 
-    <div id="draftBox">
-      <h3>ملخص الأصناف الممسوحة</h3>
-      <input id="partyName" placeholder="اسم العميل / المندوب / الملاحظة" style="width:100%;margin-bottom:8px">
-      <table>
-        <thead><tr><th>الصنف</th><th>الرمز</th><th>المتوفر</th><th>العدد</th><th>حذف</th></tr></thead>
-        <tbody id="draftRows"></tbody>
-      </table>
-      <div class="bar no-print" style="justify-content:flex-end">
-        <button id="btnCommit" class="on">تأكيد وتحديث المخزون</button>
-        <button id="btnPdf">تحميل / طباعة فاتورة PDF</button>
-      </div>
+    <h3>ملخص الأصناف الممسوحة / المضافة</h3>
+    <input id="partyName" placeholder="اسم العميل / المندوب / ملاحظة" style="width:100%;margin-bottom:8px">
+    <table>
+      <thead><tr><th>الصنف</th><th>الرمز</th><th>المتوفر</th><th>العدد</th><th class="no-print">حذف</th></tr></thead>
+      <tbody id="draftRows"></tbody>
+    </table>
+    <div class="bar no-print" style="justify-content:flex-end">
+      <button id="btnClearDraft">تفريغ القائمة</button>
+      <button id="btnCommit" class="on">تأكيد</button>
+      <button id="btnPdf">تحميل PDF / طباعة</button>
     </div>
   </div>
 
+  <!-- متابعة وتعديلات -->
   <div id="managePanel" class="panel" hidden>
     <div class="bar">
       <span>إلى أين تريد الدخول؟</span>
@@ -101,34 +159,56 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
       <button data-mdiv="today">توداي</button>
       <button data-mdiv="pasta">معكرونة</button>
     </div>
-    <div id="manageBody"></div>
+    <div id="mFilters" class="bar"></div>
+    <div id="mSubFilters" class="bar"></div>
+    <div id="mGrid" class="grid"></div>
   </div>
 </section>
 </main>
 
+<!-- نافذة دخول الأدمن -->
 <dialog id="loginBox"><form id="loginForm">
   <h2>دخول الأدمن</h2>
-  <input name="user" placeholder="اسم المستخدم" required>
+  <input name="user" placeholder="اسم المستخدم" autocapitalize="none" required>
   <input name="pass" type="password" placeholder="كلمة السر" required>
   <p id="loginErr" style="color:#f59e0b"></p>
-  <div class="bar">
-    <button type="submit" class="on">دخول</button>
-    <button type="button" data-close>إلغاء</button>
-  </div>
+  <div class="bar"><button type="submit" class="on">دخول</button><button type="button" data-close>إلغاء</button></div>
 </form></dialog>
 
-<dialog id="editBox"><form id="editForm">
-  <h2 id="editTitle">بيانات الصنف</h2>
-  <input name="code" placeholder="رمز / باركود" required>
+<!-- نافذة تعديل/إضافة توداي الأصلية -->
+<dialog id="editTodayBox"><form id="editTodayForm">
+  <h2>بيانات صنف توداي</h2>
+  <input name="code" placeholder="رمز QR" required>
+  <input name="name" placeholder="اسم الصنف" required>
+  <input name="price" type="number" step="0.01" min="0" placeholder="السعر">
+  <input name="barcode" placeholder="الباركود">
+  <input name="qty" type="number" min="0" placeholder="الكمية">
+  <textarea name="description" placeholder="وصف الصنف (يظهر للزائر)"></textarea>
+  <p id="etMsg" class="muted"></p>
+  <div class="bar"><button type="submit" class="on">حفظ</button><button type="button" data-close>إلغاء</button></div>
+</form></dialog>
+
+<!-- نافذة تفاصيل توداي للزائر -->
+<dialog id="detailBox">
+  <div class="pic" id="dPic">🍫</div>
+  <h2 id="dName"></h2>
+  <p class="price" id="dPrice"></p>
+  <p class="muted" id="dCode"></p>
+  <p id="dDesc" style="white-space:pre-line"></p>
+  <div class="bar"><button id="dWa" class="on">اطلب عبر واتساب</button><button type="button" data-close>إغلاق</button></div>
+</dialog>
+
+<!-- نافذة تعديل/إضافة برسيل ومعكرونة -->
+<dialog id="editGreenBox"><form id="editGreenForm">
+  <h2 id="egTitle">بيانات الصنف</h2>
+  <input name="code" placeholder="رمز الصنف" required>
   <input name="name" placeholder="اسم الصنف" required>
   <input name="price" type="number" step="0.01" min="0" placeholder="السعر">
   <input name="barcode" placeholder="الباركود">
   <input name="qty" type="number" min="0" placeholder="الكمية" required>
   <textarea name="description" placeholder="الوصف (يظهر للزائر)"></textarea>
-  <div class="bar">
-    <button type="submit" class="on">حفظ</button>
-    <button type="button" data-close>إلغاء</button>
-  </div>
+  <p id="egMsg" style="color:#f59e0b"></p>
+  <div class="bar"><button type="submit" class="on">حفظ</button><button type="button" data-close>إلغاء</button></div>
 </form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -139,298 +219,20 @@ const WA_PHONE="963996665648";
 const $=id=>document.getElementById(id);
 const db=supabase.createClient(SB_URL,SB_KEY);
 
-const PASTA_ITEMS=[
-  {base:'رشتاية',weights:['1kg']},
-  {base:'شعيرية',weights:['350g','1kg']},
-  {base:'صدف',weights:['350g','1kg']},
-  {base:'بوري',weights:['350g','1kg']},
-  {base:'برغي',weights:['350g','1kg']},
-  {base:'كوع خشن',weights:['350g','1kg']},
-  {base:'كوع ناعم',weights:['350g','1kg']},
-  {base:'سباغتي',weights:['350g','1kg']}
+const TODAY_CATS=['الكل','زيرو','دراجي','ستيفا','ستيك','أصابع','الواح','كريمية','سمارتيس'];
+const PERSIL_CATS=['بريل','برسيل جل','برسيل بودرة','سومات','جنرال'];
+const PASTA_DEF=[
+  {base:'رشتاية',weights:['1 كيلو']},
+  {base:'شعيرية',weights:['350 غ','1 كيلو']},
+  {base:'صدف',weights:['350 غ','1 كيلو']},
+  {base:'بوري',weights:['350 غ','1 كيلو']},
+  {base:'برغي',weights:['350 غ','1 كيلو']},
+  {base:'كوع خشن',weights:['350 غ','1 كيلو']},
+  {base:'كوع ناعم',weights:['350 غ','1 كيلو']},
+  {base:'سباغتي',weights:['350 غ','1 كيلو']}
 ];
 
-const PERSIL_CATS={
-  'بريل':{'650 مل':['أزرق','ليمون','تفاح','لافندر'],'1200 مل':['أزرق','ليمون','تفاح']},
-  'برسيل جل':{'1 لتر':['أسود','أزرق','لافندر'],'2 لتر':['أسود','أزرق','لافندر']},
-  'برسيل بودرة':{'ايكونك':['2 كغ','4 كغ','6 كغ'],'كلاسيك':['2 كغ','4 كغ','6 كغ']},
-  'سومات':{'ملمع':['500 مل','960 مل'],'ملح جلايات':['عبوة'],'أقراص':['63 قرص','26 قرص']},
-  'جنرال':{'50':['لافندر','صنوبر'],'150':['لافندر','صنوبر']}
-};
-
-const STORE_KEY='today_warehouse_v1';
-let state=loadLocal();
-let adminDiv='persil', adminMode='invoice', manageDiv='persil';
-let draft=[]; // {code,name,qtyStock,count}
-let qr=null, scanning=false, lastCode='', lastAt=0, pendingEdit=null;
-
-function defaultState(){
-  const pasta=[];
-  for(const p of PASTA_ITEMS){
-    for(const w of p.weights){
-      const label=w==='1kg'?'1 كيلو':'350 غ';
-      pasta.push({code:`PASTA-${p.base}-${w}`,name:`معكرونة ${p.base} ${label}`,price:null,barcode:'',qty:0,description:label});
-    }
-  }
-  const persil=[];
-  for(const [brand,groups] of Object.entries(PERSIL_CATS)){
-    for(const [g,opts] of Object.entries(groups)){
-      for(const o of opts){
-        const name=`${brand} ${g} - ${o}`;
-        persil.push({code:`PRS-${name}`,name,price:null,barcode:'',qty:0,description:`${brand} ${g}`});
-      }
-    }
-  }
-  return {
-    persil,
-    today:[
-      {code:'1',name:'شوكولاتة أصابع فلوباك 36غ حليب كلاسيك',price:null,barcode:'',qty:10,description:''},
-      {code:'2',name:'الواح شوكولا 150 غرام حليب بالبندق',price:null,barcode:'',qty:10,description:''},
-      {code:'3',name:'شوكولا ستيفا 60 غ غامقة كلاسيك',price:null,barcode:'',qty:10,description:''}
-    ],
-    pasta
-  };
-}
-function loadLocal(){
-  try{const raw=localStorage.getItem(STORE_KEY);if(raw)return JSON.parse(raw)}catch(_){}
-  const d=defaultState();saveLocal(d);return d;
-}
-function saveLocal(s=state){try{localStorage.setItem(STORE_KEY,JSON.stringify(s))}catch(_){}}
-
-async function syncTodayFromDB(){
-  try{
-    const {data,error}=await db.from('products').select('code,name,price,barcode,qty,image,description').order('code');
-    if(!error && Array.isArray(data) && data.length){state.today=data;saveLocal();}
-  }catch(_){}
-}
-
-function showOnly(id){
-  for(const el of ['home','visitorView','adminDivPicker','adminWork'])$(el).hidden=(el!==id);
-}
-
-// Visitor
-function renderVisitor(tab='persil'){
-  showOnly('visitorView');
-  $('vPersil').className=tab==='persil'?'on':'';
-  $('vToday').className=tab==='today'?'on':'';
-  $('vPasta').className=tab==='pasta'?'on':'';
-  const body=$('vBody');body.innerHTML='';
-  if(tab==='today'){
-    $('vTitle').textContent='توداي';
-    const g=document.createElement('div');g.className='grid';
-    for(const p of state.today){
-      const c=document.createElement('div');c.className='card';
-      c.innerHTML=`<b>${p.name}</b><span class="price">${p.price!=null?p.price:'السعر قريباً'}</span><small class="muted">${p.description||''}</small>`;
-      const b=document.createElement('button');b.textContent='اطلب عبر واتساب';
-      b.onclick=()=>window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent('طلب: '+p.name)}`,'_blank');
-      c.append(b);g.append(c);
-    }
-    body.append(g);
-  }else if(tab==='persil'){
-    $('vTitle').textContent='برسيل';
-    const g=document.createElement('div');g.className='grid';
-    for(const p of state.persil){
-      const c=document.createElement('div');c.className='card';
-      c.innerHTML=`<b>${p.name}</b><span class="price">${p.price!=null?p.price:'السعر قريباً'}</span><small class="muted">${p.description||''}</small>`;
-      g.append(c);
-    }
-    body.append(g);
-  }else{
-    $('vTitle').textContent='معكرونة';
-    const g=document.createElement('div');g.className='grid';
-    for(const p of state.pasta){
-      const c=document.createElement('div');c.className='card';
-      c.innerHTML=`<b>${p.name}</b><span class="price">${p.price!=null?p.price:'السعر قريباً'}</span>`;
-      g.append(c);
-    }
-    body.append(g);
-  }
-}
-
-// Admin Login
-$('asVisitor').onclick=async()=>{await syncTodayFromDB();renderVisitor('persil')};
-$('asAdmin').onclick=()=>$('loginBox').showModal();
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('loginForm').onsubmit=e=>{
-  e.preventDefault();
-  const f=e.target;
-  if(f.user.value.trim().toLowerCase()!=='alyfa2008'){ $('loginErr').textContent='اسم المستخدم غير صحيح'; return; }
-  $('loginErr').textContent=''; $('loginBox').close(); showOnly('adminDivPicker');
-};
-$('aLogout').onclick=async()=>{await stopCam();showOnly('home')};
-
-document.querySelectorAll('#adminDivPicker [data-div]').forEach(b=>{
-  b.onclick=async()=>{
-    adminDiv=b.dataset.div;
-    adminMode='invoice';
-    draft=[];
-    await syncTodayFromDB();
-    openAdminWork();
-  };
-});
-
-$('backDivs').onclick=async()=>{await stopCam();showOnly('adminDivPicker')};
-
-document.querySelectorAll('#adminWork [data-mode]').forEach(b=>{
-  b.onclick=async()=>{
-    adminMode=b.dataset.mode;
-    document.querySelectorAll('#adminWork [data-mode]').forEach(x=>x.className=x===b?'on':'');
-    openAdminWork();
-  };
-});
-
-function openAdminWork(){
-  const names={persil:'برسيل',today:'توداي',pasta:'معكرونة'};
-  $('workTitle').textContent=`${names[adminDiv]} — ${adminMode==='invoice'?'طلب / فاتورة':adminMode==='inbound'?'إدخال كميات':'متابعة وتعديلات'}`;
-  $('flowPanel').hidden=(adminMode==='manage');
-  $('managePanel').hidden=(adminMode!=='manage');
-  $('btnCommit').textContent=adminMode==='invoice'?'تأكيد وخصم من المخزون':'إضافة للمستودع';
-  $('flowMsg').textContent='';
-  renderDraft();
-  if(adminMode==='manage'){stopCam();manageDiv=adminDiv;renderManage();}
-  showOnly('adminWork');
-}
-
-function findItem(div,code){
-  const q=String(code||'').trim().toLowerCase();
-  return state[div].find(p=>String(p.code||'').trim().toLowerCase()===q || String(p.barcode||'').trim().toLowerCase()===q);
-}
-
-function onCodeScanned(raw){
-  const code=String(raw||'').trim();
-  if(!code)return;
-  const now=Date.now();
-  if(code===lastCode && now-lastAt<1200)return;
-  lastCode=code;lastAt=now;
-
-  const found=findItem(adminDiv,code);
-  if(found){
-    const existing=draft.find(x=>x.code===found.code);
-    if(existing)existing.count+=1;
-    else draft.push({code:found.code,name:found.name,qtyStock:Number(found.qty||0),count:1});
-    $('flowMsg').textContent=`تمت إضافة: ${found.name} (الماسح مستمر)`;
-    renderDraft();
-    return;
-  }
-
-  // غير موجود
-  if(adminDiv==='pasta'){
-    $('flowMsg').textContent=`الرمز (${code}) غير موجود في المعكرونة — لا يتم التعديل على أصناف المعكرونة هنا.`;
-    return;
-  }
-  if(adminDiv==='today'){
-    $('flowMsg').textContent=`الرمز (${code}) غير موجود في توداي — أصناف توداي محفوظة كما هي.`;
-    return;
-  }
-  // برسيل: فتح نافذة إضافة صنف جديد
-  pendingEdit={div:'persil',code};
-  openEditModal(null,code);
-}
-
-function renderDraft(){
-  const tb=$('draftRows');tb.innerHTML='';
-  draft.forEach((row,i)=>{
-    const live=findItem(adminDiv,row.code);
-    const stockQty=live?Number(live.qty||0):row.qtyStock;
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${row.name}</td><td>${row.code}</td><td>${stockQty}</td><td><input type="number" min="1" value="${row.count}" style="width:76px"></td><td><button type="button">×</button></td>`;
-    tr.querySelector('input').onchange=e=>{draft[i].count=Math.max(1,Number(e.target.value)||1)};
-    tr.querySelector('button').onclick=()=>{draft.splice(i,1);renderDraft()};
-    tb.append(tr);
-  });
-}
-
-$('btnAddManual').onclick=()=>{onCodeScanned($('manualCode').value);$('manualCode').value='';};
-
-async function startCam(){
-  if(scanning||typeof Html5Qrcode==='undefined')return;
-  if(!qr)qr=new Html5Qrcode('reader');
-  scanning=true;$('btnCam').hidden=true;$('btnStopCam').hidden=false;
-  try{
-    await qr.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:140}},txt=>onCodeScanned(txt),()=>{});
-  }catch(_){await stopCam();$('flowMsg').textContent='تعذّر فتح الكاميرا.';}
-}
-async function stopCam(){
-  if(qr && qr.isScanning){try{await qr.stop()}catch(_){}}
-  scanning=false;$('btnCam').hidden=false;$('btnStopCam').hidden=true;
-}
-$('btnCam').onclick=startCam;
-$('btnStopCam').onclick=stopCam;
-
-$('btnCommit').onclick=async()=>{
-  if(!draft.length)return alert('لا توجد أصناف في القائمة.');
-  const sign=(adminMode==='invoice')?-1:1;
-  for(const row of draft){
-    const item=findItem(adminDiv,row.code);
-    if(!item)continue;
-    const next=Number(item.qty||0)+sign*Number(row.count||0);
-    if(next<0)return alert(`الكمية غير كافية لـ ${item.name} (المتوفر ${item.qty})`);
-    item.qty=next;
-    if(adminDiv==='today'){
-      await db.from('products').update({qty:next}).eq('code',item.code);
-    }
-  }
-  saveLocal();
-  $('flowMsg').textContent=adminMode==='invoice'?'تم خصم الفاتورة من المخزون.':'تمت إضافة الكميات للمستودع.';
-  renderDraft();
-};
-
-$('btnPdf').onclick=()=>window.print();
-
-// 3. متابعة وتعديلات
-document.querySelectorAll('#managePanel [data-mdiv]').forEach(b=>{
-  b.onclick=()=>{manageDiv=b.dataset.mdiv;renderManage();};
-});
-
-function renderManage(){
-  const box=$('manageBody');box.innerHTML='';
-  if(manageDiv==='today'){
-    box.innerHTML='<p class="muted">قسم توداي يبقى على حاله.</p>';
-    return;
-  }
-  const g=document.createElement('div');g.className='grid';
-  for(const p of state[manageDiv]){
-    const c=document.createElement('div');c.className='card';
-    c.innerHTML=`<b>${p.name}</b><small class="muted">باركود: ${p.barcode||p.code}</small><span>الكمية: ${p.qty}</span><span class="price">السعر: ${p.price??'—'}</span>`;
-    const b=document.createElement('button');b.textContent='تعديل';
-    b.onclick=()=>{pendingEdit={div:manageDiv,code:p.code};openEditModal(p);};
-    c.append(b);g.append(c);
-  }
-  box.append(g);
-}
-
-function openEditModal(p,prefillCode=''){
-  const f=$('editForm');f.reset();
-  $('editTitle').textContent=p?'تعديل صنف':'إضافة صنف جديد';
-  f.code.value=p?p.code:prefillCode;
-  f.name.value=p?p.name:'';
-  f.price.value=p&&p.price!=null?p.price:'';
-  f.barcode.value=p?p.barcode:'';
-  f.qty.value=p?p.qty:1;
-  f.description.value=p?p.description:'';
-  $('editBox').showModal();
-}
-
-$('editForm').onsubmit=e=>{
-  e.preventDefault();
-  const f=e.target,div=pendingEdit?.div||'persil';
-  const rec={
-    code:f.code.value.trim(),
-    name:f.name.value.trim(),
-    price:f.price.value===''?null:Number(f.price.value),
-    barcode:f.barcode.value.trim(),
-    qty:Number(f.qty.value)||0,
-    description:f.description.value.trim()
-  };
-  const idx=state[div].findIndex(x=>x.code===pendingEdit?.code || x.code===rec.code);
-  if(idx>=0)state[div][idx]={...state[div][idx],...rec};
-  else state[div].push(rec);
-  saveLocal();
-  $('editBox').close();
-  if(adminMode==='manage')renderManage();
-  else{
-    draft.push({code:rec.code,name:rec.name,qtyStock:rec.qty,count:1});
-    renderDraft();
-  }
-};
-</script></body></html>
+function buildDefaultPersil(){
+  const COL=['أسود','أزرق','لافندر'],KG=['2 كغ','4 كغ','6 كغ'],SC=['لافندر','صنوبر'];
+  const P={
+    'بريل':{'650 مل':['أزرق','ليمون','تفاح','لافندر'],'1200 مل':['أزرق','ليمون','تف
