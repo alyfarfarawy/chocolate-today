@@ -90,18 +90,23 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
 </section>
 
 <section id="aDivs" hidden style="text-align:center">
-  <div class="bar"><button id="aLogout" type="button">خروج</button></div>
+  <div class="bar">
+    <button id="aLogout" type="button">خروج</button>
+    <button id="btnSyncDivs" type="button">مزامنة فورية</button>
+  </div>
   <h2>لوحة الأدمن — اختر القسم</h2>
   <div class="bar">
     <button type="button" class="on" data-div="persil">برسيل</button>
     <button type="button" class="on" data-div="today">توداي</button>
     <button type="button" class="on" data-div="pasta">معكرونة</button>
   </div>
+  <p id="divSyncMsg" class="muted"></p>
 </section>
 
 <section id="aWork" hidden>
   <div class="bar no-print">
     <button id="backDivs" type="button">تغيير القسم</button>
+    <button id="btnSyncNow" type="button">مزامنة فورية</button>
     <button type="button" data-mode="invoice" class="on">طلب / فاتورة (خصم)</button>
     <button type="button" data-mode="inbound">إدخال كميات (توريد)</button>
     <button type="button" data-mode="manage">متابعة وتعديلات</button>
@@ -133,6 +138,19 @@ dialog input,dialog select,dialog textarea{width:100%;margin:5px 0}
       <button id="btnClearDraft" type="button">تفريغ القائمة</button>
       <button id="btnCommit" type="button" class="on">تأكيد</button>
       <button id="btnPdf" type="button">تحميل PDF / طباعة</button>
+    </div>
+
+    <div id="movesBox" class="no-print" style="margin-top:16px">
+      <h3>سجل الحركات (آخر 50 — warehouse_moves)</h3>
+      <div class="bar" style="justify-content:flex-start">
+        <button type="button" class="on" data-mfilter="all">الكل</button>
+        <button type="button" data-mfilter="invoice">الفواتير (خصم)</button>
+        <button type="button" data-mfilter="inbound">التوريد (إضافة)</button>
+      </div>
+      <table>
+        <thead><tr><th>النوع</th><th>الصنف</th><th>الفرق</th><th>الجهة</th><th>الوقت</th></tr></thead>
+        <tbody id="movesRows"></tbody>
+      </table>
     </div>
   </div>
 
@@ -208,7 +226,6 @@ function setTheme(div){document.body.classList.toggle('theme-green',div==='persi
 function openDialog(id){const d=$(id);if(!d)return;try{if(!d.open)d.showModal()}catch(_){d.setAttribute('open','')}}
 function closeDialog(id){const d=$(id);if(!d)return;try{if(d.open)d.close()}catch(_){d.removeAttribute('open')}}
 
-// ربط أزرار الدخول فوراً قبل أي مكتبة
 $('asVisitor').onclick=()=>{setTheme('today');show('vBrands')};
 $('asAdmin').onclick=()=>{$('loginErr').textContent='';openDialog('loginBox')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog').id));
@@ -264,14 +281,14 @@ function buildPasta(){
   return out;
 }
 
-const CACHE_KEY='warehouse_v6_cache';
+const CACHE_KEY='warehouse_v8_cache';
 let state={
   today:[
     {code:'1',name:'شوكولاتة أصابع فلوباك 36غ حليب كلاسيك',price:null,barcode:'',qty:10,description:''},
     {code:'2',name:'الواح شوكولا 150 غرام حليب بالبندق',price:null,barcode:'',qty:10,description:''},
     {code:'3',name:'شوكولا ستيفا 60 غ غامقة كلاسيك',price:null,barcode:'',qty:10,description:''}
   ],
-  todayLogs:[],persil:buildPersil(),pasta:buildPasta()
+  todayLogs:[],persil:buildPersil(),pasta:buildPasta(),moves:[]
 };
 try{const raw=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(raw)state={...state,...raw}}catch(_){}
 const saveCache=()=>{try{localStorage.setItem(CACHE_KEY,JSON.stringify(state))}catch(_){}};
@@ -286,7 +303,13 @@ function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textCont
 function wa(name,price){window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(`طلب: ${name} - ${price!=null?price:'حسب التسعيرة'}`)}`,'_blank','noopener,noreferrer')}
 
 let isAdmin=false,todayStock=false,todayCat='الكل',editingToday=null,currentDetail=null;
-let aDiv='persil',aMode='invoice',mDiv='persil',vgDiv='persil',draft=[],qr=null,scanning=false,lastScan='',lastScanAt=0,editCtx=null,dbReady=true;
+let aDiv='persil',aMode='invoice',mDiv='persil',vgDiv='persil',movesFilter='all';
+let draft=[],qr=null,scanning=false,lastScan='',lastScanAt=0,editCtx=null,dbReady=true,realtimeChannel=null;
+
+function setSyncStatus(msg){
+  if($('bootStatus'))$('bootStatus').textContent=msg;
+  if($('divSyncMsg'))$('divSyncMsg').textContent=msg;
+}
 
 async function loadToday(){
   if(!db)return;
@@ -300,11 +323,13 @@ async function loadToday(){
     }
   }catch(_){}
 }
+
 async function loadShared(div){
   if(!db)return;
   try{
     const {data,error}=await db.from('warehouse_items').select('code,name,barcode,price,qty,description,image').eq('division',div).order('name');
     if(error){dbReady=false;return}
+    dbReady=true;
     if(Array.isArray(data) && data.length){
       const map=new Map(data.map(d=>[d.code,d]));
       state[div]=state[div].map(b=>map.has(b.code)?{...b,...map.get(b.code)}:b);
@@ -313,6 +338,85 @@ async function loadShared(div){
     }
   }catch(_){dbReady=false}
 }
+
+async function loadMoves(div=aDiv){
+  if(db && dbReady){
+    try{
+      const {data,error}=await db
+        .from('warehouse_moves')
+        .select('division,code,mode,delta,party,at')
+        .eq('division',div)
+        .order('at',{ascending:false})
+        .limit(50);
+      if(!error && Array.isArray(data)){
+        state.moves=data;
+        saveCache();
+        renderMoves();
+        return;
+      }
+    }catch(_){}
+  }
+  renderMoves();
+}
+
+function renderMoves(){
+  const tb=$('movesRows');if(!tb)return;
+  tb.innerHTML='';
+  document.querySelectorAll('#movesBox [data-mfilter]').forEach(b=>{
+    b.className=b.dataset.mfilter===movesFilter?'on':'';
+  });
+  const rows=(state.moves||[])
+    .filter(m=>m.division===aDiv && (movesFilter==='all' || m.mode===movesFilter))
+    .slice(0,50);
+  if(!rows.length){
+    tb.innerHTML='<tr><td colspan="5" class="muted">لا توجد حركات مطابقة للفلتر المحدد.</td></tr>';
+    return;
+  }
+  rows.forEach(m=>{
+    const item=findItem(aDiv,m.code);
+    const modeTxt=m.mode==='invoice'?'فاتورة (خصم)':'توريد (إضافة)';
+    const timeTxt=m.at?new Date(m.at).toLocaleString('ar'):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${modeTxt}</td><td>${item?item.name:m.code}</td><td>${m.delta}</td><td>${m.party||'—'}</td><td>${timeTxt}</td>`;
+    tb.append(tr);
+  });
+}
+
+document.querySelectorAll('#movesBox [data-mfilter]').forEach(b=>{
+  b.onclick=()=>{movesFilter=b.dataset.mfilter;renderMoves()};
+});
+
+async function syncNow(){
+  setSyncStatus('جارٍ المزامنة...');
+  if(aDiv==='today')await loadToday();
+  else await loadShared(aDiv);
+  await loadMoves(aDiv);
+  setSyncStatus(dbReady?'متصل — تمت المزامنة الفورية':'وضع محلي — تحقق من جدول warehouse_items');
+  if(!$('aWork').hidden){
+    if(aMode==='manage')renderManage();
+    else renderDraft();
+  }
+  $('flowMsg').textContent='تمت المزامنة الفورية مع قاعدة البيانات.';
+}
+
+function subscribeRealtime(){
+  if(!db || realtimeChannel || typeof db.channel!=='function')return;
+  try{
+    realtimeChannel=db.channel('warehouse-live-v8')
+      .on('postgres_changes',{event:'*',schema:'public',table:'warehouse_items'},async()=>{
+        if(aDiv!=='today')await loadShared(aDiv);
+        if(!$('aWork').hidden){
+          if(aMode==='manage')renderManage();
+          else renderDraft();
+        }
+      })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'warehouse_moves'},async(payload)=>{
+        if(payload?.new?.division===aDiv)await loadMoves(aDiv);
+      })
+      .subscribe();
+  }catch(_){}
+}
+subscribeRealtime();
 
 function renderTabs(div,l1El,l2El,l3El,gridEl,cur,onChange,isManage){
   l1El.innerHTML='';l2El.innerHTML='';l3El.innerHTML='';gridEl.innerHTML='';
@@ -407,12 +511,18 @@ $('loginForm').onsubmit=async e=>{
   isAdmin=true;f.reset();$('loginErr').textContent='';closeDialog('loginBox');setTheme('today');show('aDivs');
 };
 $('aLogout').onclick=async()=>{await stopCam();if(db&&db.auth)try{await db.auth.signOut()}catch(_){}isAdmin=false;setTheme('today');show('home')};
+$('btnSyncDivs').onclick=syncNow;
+$('btnSyncNow').onclick=syncNow;
 
 document.querySelectorAll('#aDivs [data-div]').forEach(b=>{
-  b.onclick=async()=>{aDiv=b.dataset.div;aMode='invoice';draft=[];setTheme(aDiv);openWork();if(aDiv==='today')await loadToday();else await loadShared(aDiv);renderDraft()};
+  b.onclick=async()=>{
+    aDiv=b.dataset.div;aMode='invoice';movesFilter='all';draft=[];setTheme(aDiv);openWork();
+    if(aDiv==='today')await loadToday();else await loadShared(aDiv);
+    await loadMoves(aDiv);renderDraft();
+  };
 });
 $('backDivs').onclick=async()=>{await stopCam();setTheme('today');show('aDivs')};
-document.querySelectorAll('#aWork [data-mode]').forEach(b=>{b.onclick=()=>{aMode=b.dataset.mode;openWork()}});
+document.querySelectorAll('#aWork [data-mode]').forEach(b=>{b.onclick=()=>{aMode=b.dataset.mode;openWork();loadMoves(aDiv)}});
 
 function openWork(){
   const nm={persil:'برسيل',today:'توداي',pasta:'معكرونة'};
@@ -421,7 +531,7 @@ function openWork(){
   $('flowPanel').hidden=(aMode==='manage');
   $('managePanel').hidden=(aMode!=='manage');
   $('btnCommit').textContent=aMode==='invoice'?'تأكيد وخصم من المخزون':'إضافة للمستودع';
-  renderDraft();
+  renderDraft();renderMoves();
   if(aMode==='manage'){stopCam();mDiv=aDiv;renderManage()}
   show('aWork');
 }
@@ -468,21 +578,47 @@ $('btnCam').onclick=startCam;$('btnStopCam').onclick=stopCam;
 $('btnCommit').onclick=async()=>{
   if(!draft.length)return alert('القائمة فارغة.');
   const party=$('partyName').value.trim();
+  const sign=aMode==='invoice'?-1:1;
   try{
     if(aDiv==='today'){
       for(const r of draft){
-        if(db){if(aMode==='invoice'){const {error}=await db.rpc('deduct',{p_code:r.code,p_amount:Number(r.count),p_person:party||'فاتورة'});if(error)throw error}else{const live=findItem('today',r.code);const {error}=await db.from('products').update({qty:Number(live?.qty||0)+Number(r.count)}).eq('code',r.code);if(error)throw error}}
-        else{const live=findItem('today',r.code);if(live)live.qty=Math.max(0,Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count)))}
+        if(db){
+          if(aMode==='invoice'){const {error}=await db.rpc('deduct',{p_code:r.code,p_amount:Number(r.count),p_person:party||'فاتورة'});if(error)throw error}
+          else{const live=findItem('today',r.code);const {error}=await db.from('products').update({qty:Number(live?.qty||0)+Number(r.count)}).eq('code',r.code);if(error)throw error}
+        }else{
+          const live=findItem('today',r.code);
+          if(live)live.qty=Math.max(0,Number(live.qty||0)+sign*Number(r.count));
+        }
       }
       await loadToday();saveCache();
     }else{
       for(const r of draft){
-        if(db && dbReady){const {error}=await db.rpc('apply_move',{p_division:aDiv,p_code:r.code,p_mode:aMode,p_amount:Number(r.count),p_party:party});if(error)throw error}
-        const live=findItem(aDiv,r.code);if(live){const next=Number(live.qty||0)+(aMode==='invoice'?-Number(r.count):Number(r.count));if(next<0)throw new Error(`الكمية غير كافية لـ ${live.name}`);live.qty=next}
+        const live=findItem(aDiv,r.code);
+        const amt=Number(r.count);
+        const delta=sign*amt;
+        if(live && Number(live.qty||0)+delta<0)throw new Error(`الكمية غير كافية لـ ${live.name}`);
+        let rpcOk=false;
+        if(db && dbReady){
+          const {error}=await db.rpc('apply_move',{p_division:aDiv,p_code:r.code,p_mode:aMode,p_amount:amt,p_party:party});
+          if(!error)rpcOk=true;
+          else{
+            const nextQty=Number(live?.qty||0)+delta;
+            const up=await db.from('warehouse_items').upsert({division:aDiv,code:r.code,name:live?.name||r.name,qty:nextQty},{onConflict:'division,code'});
+            if(up.error)throw up.error;
+            await db.from('warehouse_moves').insert({division:aDiv,code:r.code,mode:aMode,delta,party});
+          }
+        }
+        if(live)live.qty=Number(live.qty||0)+delta;
+        state.moves.unshift({division:aDiv,code:r.code,mode:aMode,delta,party,at:new Date().toISOString()});
+        if(rpcOk)dbReady=true;
       }
       saveCache();
+      await loadShared(aDiv);
+      await loadMoves(aDiv);
     }
-    $('flowMsg').textContent=aMode==='invoice'?'تم خصم الفاتورة من المخزون.':'تمت إضافة الكميات للمستودع.';renderDraft();
+    draft=[];
+    $('flowMsg').textContent=aMode==='invoice'?'تم خصم الفاتورة وتسجيلها في warehouse_moves.':'تمت إضافة الكميات وتسجيلها في warehouse_moves.';
+    renderDraft();renderMoves();
   }catch(err){alert(err.message||'حدث خطأ')}
 };
 
